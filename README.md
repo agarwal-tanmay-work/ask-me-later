@@ -6,7 +6,7 @@
 
 ![One computer meets a question and becomes two, then four, then eight. Each finishes a different version of the same bakery website.](docs/demo.webp)
 
-**[Try it live](https://aml-hub-camie.sprites.app)** · **[Watch the film](https://github.com/agarwal-tanmay-work/ask-me-later/raw/main/docs/ask-me-later.mp4)** (two minutes, with captions) · **[See what it made](https://github.com/agarwal-tanmay-work/ask-me-later-roads)**, where every answer is a branch
+**[Try it live](https://aml-hub-camie.sprites.app)** · **[Watch the film](https://agarwal-tanmay-work.github.io/ask-me-later/ask-me-later.mp4)** (two minutes, with captions) · **[See what it made](https://github.com/agarwal-tanmay-work/ask-me-later-roads)**, where every answer is a branch
 
 Built for [Fly.io Hack-mas 2026](https://fly.io/hackmas/) on [Sprites](https://sprites.dev). No framework, no build step, one dependency. It runs on Fly.io's free $1, with a free model, and there isn't a key on any machine.
 
@@ -558,7 +558,7 @@ Start one at night and answer it in the morning, and the front page will say hou
 A hub on free credit doesn't last for ever. This makes a copy of the page that is only files, with the runs on it and everything they made:
 
 ```
-node scripts/export.ts https://YOUR-HUB.sprites.app ../site
+node scripts/export.ts https://YOUR-HUB.sprites.app ../site https://you.github.io/ask-me-later
 ```
 
 Put it on GitHub Pages or anywhere else that serves files. It looks for the hub first, and goes there if it's up.

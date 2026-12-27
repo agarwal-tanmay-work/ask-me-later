@@ -1,7 +1,8 @@
 // Makes a copy of a hub's page that is only files, so there is still something to see when the hub isn't there.
 //
-//   node scripts/export.ts https://YOUR-HUB.sprites.app ../site
+//   node scripts/export.ts https://YOUR-HUB.sprites.app ../site https://YOU.github.io/ask-me-later
 //
+// The last one is where the copy will live. It's only for the picture that goes with a link to it.
 // It has the runs on the front page, everything they made, and the files they started from. Put it anywhere that
 // serves files, such as GitHub Pages. When somebody opens it, it looks for the hub first and goes there if it's up.
 
@@ -9,8 +10,8 @@ import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Ev } from '../hub/events.ts';
 
-const [hub = '', out = ''] = process.argv.slice(2);
-if (!/^https?:\/\//.test(hub) || !out) { console.error('Usage: node scripts/export.ts https://YOUR-HUB.sprites.app FOLDER'); process.exit(2); }
+const [hub = '', out = '', lives = ''] = process.argv.slice(2);
+if (!/^https?:\/\//.test(hub) || !out) { console.error('Usage: node scripts/export.ts https://YOUR-HUB.sprites.app FOLDER [WHERE-IT-WILL-LIVE]'); process.exit(2); }
 const home = hub.replace(/\/+$/, ''), root = path.resolve(import.meta.dirname, '..');
 
 const get = async (p: string) => { const r = await fetch(home + p); if (!r.ok) throw new Error(`${p} answered ${r.status}`); return Buffer.from(await r.arrayBuffer()); };
@@ -45,7 +46,7 @@ for (const d of state.demos) for (const f of d.files) await put(`given/${d.key}/
 const page = (await readFile(path.join(root, 'web/index.html'), 'utf8'))
   .replace('<html lang="en">', `<html lang="en" data-home="${home}">`)
   .replace(/(href|src)="\/(?!\/)([^"]*)"/g, (_, a: string, p: string) => `${a}="./${p}"`)
-  .replace('content="/og.png"', `content="${home}/og.png"`);
+  .replace('content="/og.png"', `content="${(lives || home).replace(/\/+$/, '')}/og.png"`);
 await put('index.html', page);
 const css = await readFile(path.join(root, 'web/app.css'), 'utf8');
 await put('app.css', css.replace(/url\("\/(?!\/)/g, 'url("./'));

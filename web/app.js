@@ -422,7 +422,7 @@ function view(id) {
     h('footer', {},
       h('span', {}, `Finished at ${clock(life.finishedAt - pic.startedAt)}`, chosen && pic.lead > 0 && `, ${span(pic.lead).join(' ')} before you answered`),
       seat && h('span', {}, `On ${seat.computer}, ${how}`),
-      seat?.url && !pic.returned && (seat.url.startsWith('https:') || !page.source.recorded) && h('a', { href: seat.url, target: '_blank', rel: 'noopener' }, 'Visit it there'),
+      seat?.url && !HOME && !pic.returned && (seat.url.startsWith('https:') || !page.source.recorded) && h('a', { href: seat.url, target: '_blank', rel: 'noopener' }, 'Visit it there'),
       life.filed && (life.filed.startsWith('https://github.com/') ? h('a', { href: life.filed, target: '_blank', rel: 'noopener' }, 'Its branch on GitHub') : h('span', {}, `In Box: ${life.filed}`)),
       live && h('a', { class: 'small-button', href: live, target: '_blank', rel: 'noopener' }, 'It’s real. See it on the web'),
       page.source.canAct && !pic.real && (chosen
