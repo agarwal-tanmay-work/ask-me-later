@@ -1,0 +1,7 @@
+Your flight on Monday, January 4 has changed.
+Was: departs 9:10, lands 12:25.
+Now: departs 14:35, lands 17:50.
+Before midnight tonight you can:
+  keep the new flight
+  switch to the 6:40, landing 9:55, at no cost
+  take a full refund of $312
