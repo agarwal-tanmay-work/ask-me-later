@@ -1,0 +1,27 @@
+[
+ {
+  "ask": "Who collects the wine?",
+  "chose": "Asha collects it",
+  "means": "She lives close and offered to help."
+ },
+ {
+  "ask": "Start dinner without you, or wait?",
+  "chose": "Start without me",
+  "means": "They'd started when I got in. Warm, loud, nobody hungry."
+ },
+ {
+  "ask": "The birthday came in over. Cut something, or go over?",
+  "chose": "Cut something",
+  "means": "Skip the second cheese."
+ },
+ {
+  "ask": "Bake the night before, or that morning?",
+  "chose": "The night before",
+  "means": "A calm morning."
+ },
+ {
+  "ask": "A little under budget. More bread, or leave it?",
+  "chose": "More bread",
+  "means": "It always runs out first."
+ }
+]

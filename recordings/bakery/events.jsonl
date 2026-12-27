@@ -1,0 +1,133 @@
+{"type":"job","key":"bakery","title":"A website for my bakery","ask":"Make a one-page website for my bakery. Everything you need is in the folder.","computers":"folders","brain":"a script","most":8,"finishAll":true,"n":1,"at":1798321230737}
+{"type":"life","life":"L0","from":null,"answer":null,"custom":false,"guess":{"p":1,"because":null},"n":2,"at":1798321230737}
+{"type":"seat","life":"L0","computer":"aml-e6h2mcu42cyy-0","how":"first","ms":113,"url":null,"displaced":null,"n":3,"at":1798321230851}
+{"type":"spend","usd":0,"calls":1,"n":4,"at":1798321232337}
+{"type":"step","life":"L0","kind":"look","text":"Looked through 16 files","n":5,"at":1798321232422}
+{"type":"step","life":"L0","kind":"read","text":"Read about.txt","n":6,"at":1798321232422}
+{"type":"step","life":"L0","kind":"read","text":"Read hours.txt","n":7,"at":1798321232422}
+{"type":"step","life":"L0","kind":"read","text":"Read kit/README.txt","n":8,"at":1798321232422}
+{"type":"spend","usd":0,"calls":2,"n":9,"at":1798321234354}
+{"type":"step","life":"L0","kind":"read","text":"Read menu.csv","n":10,"at":1798321234384}
+{"type":"step","life":"L0","kind":"read","text":"Read sales-oct-to-dec.csv","n":11,"at":1798321234384}
+{"type":"spend","usd":0,"calls":3,"n":12,"at":1798321236039}
+{"type":"step","life":"L0","kind":"write","text":"Wrote notes/what-sells.md","n":13,"at":1798321236103}
+{"type":"spend","usd":0,"calls":4,"n":14,"at":1798321237639}
+{"type":"asked","life":"L0","question":{"ask":"Show your five best sellers, or all 23?","why":"Five things make 81% of what you sell: morning buns, country loaves, almond croissants, cheese scones and ginger cookies. The other 18 share the rest.","topic":"taste","options":[{"label":"The five","means":"Five big pictures with prices. Quick to take in."},{"label":"All 23","means":"The whole price list, with the best sellers picked out."}]},"grace":45000,"who":null,"n":15,"at":1798321237742}
+{"type":"life","life":"L1","from":"L0","answer":"The five","custom":false,"guess":{"p":0.655,"because":"Asked “Show everything in the window, or just the best sellers?” before, you chose “Just the best sellers”."},"n":16,"at":1798321237742}
+{"type":"life","life":"L2","from":"L0","answer":"All 23","custom":false,"guess":{"p":0.345,"because":null},"n":17,"at":1798321237743}
+{"type":"later","life":"L0","n":18,"at":1798321240371}
+{"type":"seat","life":"L1","computer":"aml-e6h2mcu42cyy-0","how":"stayed","ms":0,"url":null,"displaced":null,"n":19,"at":1798321240371}
+{"type":"seat","life":"L2","computer":"aml-e6h2mcu42cyy-1","how":"copied","ms":93,"url":null,"displaced":null,"n":20,"at":1798321240464}
+{"type":"spend","usd":0,"calls":5,"n":21,"at":1798321242183}
+{"type":"step","life":"L1","kind":"read","text":"Read reviews.txt","n":22,"at":1798321242204}
+{"type":"spend","usd":0,"calls":6,"n":23,"at":1798321242398}
+{"type":"step","life":"L2","kind":"read","text":"Read reviews.txt","n":24,"at":1798321242420}
+{"type":"spend","usd":0,"calls":7,"n":25,"at":1798321243742}
+{"type":"step","life":"L1","kind":"write","text":"Wrote notes/what-people-say.md","n":26,"at":1798321243805}
+{"type":"spend","usd":0,"calls":8,"n":27,"at":1798321244101}
+{"type":"step","life":"L2","kind":"write","text":"Wrote notes/what-people-say.md","n":28,"at":1798321244176}
+{"type":"spend","usd":0,"calls":9,"n":29,"at":1798321245255}
+{"type":"asked","life":"L1","question":{"ask":"Should Biscuit be the star?","why":"14 of your 31 reviews are about the dog. Only 5 mention the buns.","topic":"taste","options":[{"label":"Biscuit stars","means":"He gets the top of the page, edge to edge."},{"label":"Bread first","means":"The baking leads. Biscuit stays in the window."}]},"grace":0,"who":null,"n":30,"at":1798321245365}
+{"type":"life","life":"L3","from":"L1","answer":"Biscuit stars","custom":false,"guess":{"p":0.867,"because":"Asked “Put Biscuit on the flyer, or the bread?” before, you chose “Biscuit”."},"n":31,"at":1798321245365}
+{"type":"life","life":"L4","from":"L1","answer":"Bread first","custom":false,"guess":{"p":0.133,"because":null},"n":32,"at":1798321245365}
+{"type":"seat","life":"L3","computer":"aml-e6h2mcu42cyy-0","how":"stayed","ms":0,"url":null,"displaced":null,"n":33,"at":1798321245365}
+{"type":"seat","life":"L4","computer":"aml-e6h2mcu42cyy-2","how":"copied","ms":87,"url":null,"displaced":null,"n":34,"at":1798321245452}
+{"type":"spend","usd":0,"calls":10,"n":35,"at":1798321245682}
+{"type":"asked","life":"L2","question":{"ask":"Should Biscuit be the star?","why":"14 of your 31 reviews are about the dog. Only 5 mention the buns.","topic":"taste","options":[{"label":"Biscuit stars","means":"He gets the top of the page, edge to edge."},{"label":"Bread first","means":"The baking leads. Biscuit stays in the window."}]},"grace":0,"who":null,"n":36,"at":1798321245805}
+{"type":"life","life":"L5","from":"L2","answer":"Biscuit stars","custom":false,"guess":{"p":0.867,"because":"Asked “Put Biscuit on the flyer, or the bread?” before, you chose “Biscuit”."},"n":37,"at":1798321245805}
+{"type":"life","life":"L6","from":"L2","answer":"Bread first","custom":false,"guess":{"p":0.133,"because":null},"n":38,"at":1798321245805}
+{"type":"seat","life":"L5","computer":"aml-e6h2mcu42cyy-1","how":"stayed","ms":0,"url":null,"displaced":null,"n":39,"at":1798321245806}
+{"type":"seat","life":"L6","computer":"aml-e6h2mcu42cyy-3","how":"copied","ms":94,"url":null,"displaced":null,"n":40,"at":1798321245900}
+{"type":"spend","usd":0,"calls":11,"n":41,"at":1798321247235}
+{"type":"step","life":"L3","kind":"write","text":"Wrote index.html","n":42,"at":1798321247325}
+{"type":"spend","usd":0,"calls":12,"n":43,"at":1798321247407}
+{"type":"step","life":"L4","kind":"write","text":"Wrote index.html","n":44,"at":1798321247500}
+{"type":"spend","usd":0,"calls":13,"n":45,"at":1798321247710}
+{"type":"step","life":"L5","kind":"write","text":"Wrote index.html","n":46,"at":1798321247777}
+{"type":"spend","usd":0,"calls":14,"n":47,"at":1798321247840}
+{"type":"step","life":"L6","kind":"write","text":"Wrote index.html","n":48,"at":1798321247908}
+{"type":"spend","usd":0,"calls":15,"n":49,"at":1798321249278}
+{"type":"asked","life":"L3","question":{"ask":"Put the page in an ugly sweater until January 6?","why":"You’re closed January 1 to 5, so the page needs a holiday notice anyway, and Nora’s knitted bunting is up until the 6th.","topic":"taste","options":[{"label":"Keep it clean","means":"Same page, no knitwear, with a plain holiday notice."},{"label":"Ugly sweater","means":"Knitted, blinking and impossible to miss. Comes off on the 6th."}]},"grace":0,"who":null,"n":50,"at":1798321249402}
+{"type":"life","life":"L7","from":"L3","answer":"Keep it clean","custom":false,"guess":{"p":0.887,"because":"Asked “Knitted bunting on the page too, or keep it plain?” before, you chose “Keep it plain”."},"n":51,"at":1798321249402}
+{"type":"life","life":"L8","from":"L3","answer":"Ugly sweater","custom":false,"guess":{"p":0.113,"because":null},"n":52,"at":1798321249402}
+{"type":"seat","life":"L7","computer":"aml-e6h2mcu42cyy-0","how":"stayed","ms":0,"url":null,"displaced":null,"n":53,"at":1798321249403}
+{"type":"spend","usd":0,"calls":16,"n":54,"at":1798321249481}
+{"type":"seat","life":"L8","computer":"aml-e6h2mcu42cyy-4","how":"copied","ms":106,"url":null,"displaced":null,"n":55,"at":1798321249509}
+{"type":"asked","life":"L5","question":{"ask":"Put the page in an ugly sweater until January 6?","why":"You’re closed January 1 to 5, so the page needs a holiday notice anyway, and Nora’s knitted bunting is up until the 6th.","topic":"taste","options":[{"label":"Keep it clean","means":"Same page, no knitwear, with a plain holiday notice."},{"label":"Ugly sweater","means":"Knitted, blinking and impossible to miss. Comes off on the 6th."}]},"grace":0,"who":null,"n":56,"at":1798321249598}
+{"type":"life","life":"L9","from":"L5","answer":"Keep it clean","custom":false,"guess":{"p":0.887,"because":"Asked “Knitted bunting on the page too, or keep it plain?” before, you chose “Keep it plain”."},"n":57,"at":1798321249598}
+{"type":"life","life":"L10","from":"L5","answer":"Ugly sweater","custom":false,"guess":{"p":0.113,"because":null},"n":58,"at":1798321249598}
+{"type":"seat","life":"L9","computer":"aml-e6h2mcu42cyy-1","how":"stayed","ms":0,"url":null,"displaced":null,"n":59,"at":1798321249599}
+{"type":"spend","usd":0,"calls":17,"n":60,"at":1798321249630}
+{"type":"seat","life":"L10","computer":"aml-e6h2mcu42cyy-5","how":"copied","ms":88,"url":null,"displaced":null,"n":61,"at":1798321249687}
+{"type":"asked","life":"L4","question":{"ask":"Put the page in an ugly sweater until January 6?","why":"You’re closed January 1 to 5, so the page needs a holiday notice anyway, and Nora’s knitted bunting is up until the 6th.","topic":"taste","options":[{"label":"Keep it clean","means":"Same page, no knitwear, with a plain holiday notice."},{"label":"Ugly sweater","means":"Knitted, blinking and impossible to miss. Comes off on the 6th."}]},"grace":0,"who":null,"n":62,"at":1798321249732}
+{"type":"life","life":"L11","from":"L4","answer":"Keep it clean","custom":false,"guess":{"p":0.887,"because":"Asked “Knitted bunting on the page too, or keep it plain?” before, you chose “Keep it plain”."},"n":63,"at":1798321249732}
+{"type":"life","life":"L12","from":"L4","answer":"Ugly sweater","custom":false,"guess":{"p":0.113,"because":null},"n":64,"at":1798321249732}
+{"type":"seat","life":"L11","computer":"aml-e6h2mcu42cyy-2","how":"stayed","ms":0,"url":null,"displaced":null,"n":65,"at":1798321249733}
+{"type":"spend","usd":0,"calls":18,"n":66,"at":1798321249777}
+{"type":"seat","life":"L12","computer":"aml-e6h2mcu42cyy-6","how":"copied","ms":97,"url":null,"displaced":null,"n":67,"at":1798321249830}
+{"type":"asked","life":"L6","question":{"ask":"Put the page in an ugly sweater until January 6?","why":"You’re closed January 1 to 5, so the page needs a holiday notice anyway, and Nora’s knitted bunting is up until the 6th.","topic":"taste","options":[{"label":"Keep it clean","means":"Same page, no knitwear, with a plain holiday notice."},{"label":"Ugly sweater","means":"Knitted, blinking and impossible to miss. Comes off on the 6th."}]},"grace":0,"who":null,"n":68,"at":1798321249890}
+{"type":"life","life":"L13","from":"L6","answer":"Keep it clean","custom":false,"guess":{"p":0.887,"because":"Asked “Knitted bunting on the page too, or keep it plain?” before, you chose “Keep it plain”."},"n":69,"at":1798321249890}
+{"type":"life","life":"L14","from":"L6","answer":"Ugly sweater","custom":false,"guess":{"p":0.113,"because":null},"n":70,"at":1798321249890}
+{"type":"seat","life":"L13","computer":"aml-e6h2mcu42cyy-3","how":"stayed","ms":0,"url":null,"displaced":null,"n":71,"at":1798321249890}
+{"type":"seat","life":"L14","computer":"aml-e6h2mcu42cyy-7","how":"copied","ms":104,"url":null,"displaced":null,"n":72,"at":1798321249994}
+{"type":"spend","usd":0,"calls":19,"n":73,"at":1798321251167}
+{"type":"spend","usd":0,"calls":20,"n":74,"at":1798321251195}
+{"type":"step","life":"L9","kind":"write","text":"Wrote index.html","n":75,"at":1798321251240}
+{"type":"step","life":"L7","kind":"write","text":"Wrote index.html","n":76,"at":1798321251278}
+{"type":"spend","usd":0,"calls":21,"n":77,"at":1798321251303}
+{"type":"step","life":"L8","kind":"write","text":"Wrote index.html","n":78,"at":1798321251402}
+{"type":"spend","usd":0,"calls":22,"n":79,"at":1798321251572}
+{"type":"step","life":"L10","kind":"write","text":"Wrote index.html","n":80,"at":1798321251644}
+{"type":"spend","usd":0,"calls":23,"n":81,"at":1798321251712}
+{"type":"spend","usd":0,"calls":24,"n":82,"at":1798321251722}
+{"type":"spend","usd":0,"calls":25,"n":83,"at":1798321251739}
+{"type":"step","life":"L12","kind":"write","text":"Wrote index.html","n":84,"at":1798321251799}
+{"type":"step","life":"L14","kind":"write","text":"Wrote index.html","n":85,"at":1798321251809}
+{"type":"step","life":"L11","kind":"write","text":"Wrote index.html","n":86,"at":1798321251821}
+{"type":"spend","usd":0,"calls":26,"n":87,"at":1798321252024}
+{"type":"step","life":"L13","kind":"write","text":"Wrote index.html","n":88,"at":1798321252096}
+{"type":"spend","usd":0,"calls":27,"n":89,"at":1798321252572}
+{"type":"step","life":"L9","kind":"read","text":"Read index.html","n":90,"at":1798321252591}
+{"type":"spend","usd":0,"calls":28,"n":91,"at":1798321252920}
+{"type":"step","life":"L8","kind":"read","text":"Read index.html","n":92,"at":1798321252941}
+{"type":"spend","usd":0,"calls":29,"n":93,"at":1798321253121}
+{"type":"spend","usd":0,"calls":30,"n":94,"at":1798321253142}
+{"type":"step","life":"L12","kind":"read","text":"Read index.html","n":95,"at":1798321253145}
+{"type":"step","life":"L7","kind":"read","text":"Read index.html","n":96,"at":1798321253166}
+{"type":"spend","usd":0,"calls":31,"n":97,"at":1798321253368}
+{"type":"step","life":"L11","kind":"read","text":"Read index.html","n":98,"at":1798321253391}
+{"type":"spend","usd":0,"calls":32,"n":99,"at":1798321253492}
+{"type":"step","life":"L14","kind":"read","text":"Read index.html","n":100,"at":1798321253512}
+{"type":"spend","usd":0,"calls":33,"n":101,"at":1798321253573}
+{"type":"step","life":"L10","kind":"read","text":"Read index.html","n":102,"at":1798321253592}
+{"type":"spend","usd":0,"calls":34,"n":103,"at":1798321253768}
+{"type":"step","life":"L13","kind":"read","text":"Read index.html","n":104,"at":1798321253793}
+{"type":"spend","usd":0,"calls":35,"n":105,"at":1798321253795}
+{"type":"step","life":"L9","kind":"hold","text":"Got the page ready to publish","n":106,"at":1798321253817}
+{"type":"finished","life":"L9","done":{"title":"Biscuit and the whole menu","summary":"The dog gets the window seat, with every price on one board.","page":"index.html","sections":[],"at":1798321253806},"held":[{"kind":"publish","to":"hollisstreetbakery.example","text":"Put index.html and the kit folder live as the home page."}],"files":[{"path":"index.html","bytes":2492,"sha":"0d64255fbe386ba9"},{"path":"notes/what-people-say.md","bytes":63,"sha":"2b0779c62584fb39"},{"path":"notes/what-sells.md","bytes":193,"sha":"4288ae5c5408a70b"}],"took":4389,"n":107,"at":1798321253988}
+{"type":"spend","usd":0,"calls":36,"n":108,"at":1798321254275}
+{"type":"step","life":"L8","kind":"hold","text":"Got the page ready to publish","n":109,"at":1798321254296}
+{"type":"finished","life":"L8","done":{"title":"Biscuit and the five best sellers","summary":"The dog gets the window seat, with five big sellers below, knitted for the holidays.","page":"index.html","sections":[],"at":1798321254286},"held":[{"kind":"publish","to":"hollisstreetbakery.example","text":"Put index.html and the kit folder live as the home page."}],"files":[{"path":"index.html","bytes":1946,"sha":"b205832441032c50"},{"path":"notes/what-people-say.md","bytes":63,"sha":"2b0779c62584fb39"},{"path":"notes/what-sells.md","bytes":193,"sha":"4288ae5c5408a70b"}],"took":5072,"n":110,"at":1798321254475}
+{"type":"spend","usd":0,"calls":37,"n":111,"at":1798321254517}
+{"type":"step","life":"L12","kind":"hold","text":"Got the page ready to publish","n":112,"at":1798321254537}
+{"type":"spend","usd":0,"calls":38,"n":113,"at":1798321254599}
+{"type":"step","life":"L7","kind":"hold","text":"Got the page ready to publish","n":114,"at":1798321254619}
+{"type":"finished","life":"L12","done":{"title":"The buns first, five things to buy","summary":"The baking does the talking, with five big sellers below, knitted for the holidays.","page":"index.html","sections":[],"at":1798321254528},"held":[{"kind":"publish","to":"hollisstreetbakery.example","text":"Put index.html and the kit folder live as the home page."}],"files":[{"path":"index.html","bytes":1855,"sha":"5f36b0ff6ea73c97"},{"path":"notes/what-people-say.md","bytes":63,"sha":"2b0779c62584fb39"},{"path":"notes/what-sells.md","bytes":193,"sha":"4288ae5c5408a70b"}],"took":4970,"n":115,"at":1798321254703}
+{"type":"finished","life":"L7","done":{"title":"Biscuit and the five best sellers","summary":"The dog gets the window seat, with five big sellers below.","page":"index.html","sections":[],"at":1798321254608},"held":[{"kind":"publish","to":"hollisstreetbakery.example","text":"Put index.html and the kit folder live as the home page."}],"files":[{"path":"index.html","bytes":1846,"sha":"3fffdc32a33930f4"},{"path":"notes/what-people-say.md","bytes":63,"sha":"2b0779c62584fb39"},{"path":"notes/what-sells.md","bytes":193,"sha":"4288ae5c5408a70b"}],"took":5373,"n":116,"at":1798321254776}
+{"type":"spend","usd":0,"calls":39,"n":117,"at":1798321255171}
+{"type":"step","life":"L10","kind":"hold","text":"Got the page ready to publish","n":118,"at":1798321255191}
+{"type":"finished","life":"L10","done":{"title":"Biscuit and the whole menu","summary":"The dog gets the window seat, with every price on one board, knitted for the holidays.","page":"index.html","sections":[],"at":1798321255180},"held":[{"kind":"publish","to":"hollisstreetbakery.example","text":"Put index.html and the kit folder live as the home page."}],"files":[{"path":"index.html","bytes":2592,"sha":"45c56e40e4c75023"},{"path":"notes/what-people-say.md","bytes":63,"sha":"2b0779c62584fb39"},{"path":"notes/what-sells.md","bytes":193,"sha":"4288ae5c5408a70b"}],"took":5768,"n":119,"at":1798321255367}
+{"type":"spend","usd":0,"calls":40,"n":120,"at":1798321255400}
+{"type":"step","life":"L14","kind":"hold","text":"Got the page ready to publish","n":121,"at":1798321255421}
+{"type":"spend","usd":0,"calls":41,"n":122,"at":1798321255429}
+{"type":"step","life":"L11","kind":"hold","text":"Got the page ready to publish","n":123,"at":1798321255445}
+{"type":"finished","life":"L14","done":{"title":"The bread first, all 23 on the board","summary":"The baking does the talking, with every price on one board, knitted for the holidays.","page":"index.html","sections":[],"at":1798321255410},"held":[{"kind":"publish","to":"hollisstreetbakery.example","text":"Put index.html and the kit folder live as the home page."}],"files":[{"path":"index.html","bytes":2519,"sha":"a93d7aaa292f0272"},{"path":"notes/what-people-say.md","bytes":63,"sha":"2b0779c62584fb39"},{"path":"notes/what-sells.md","bytes":193,"sha":"4288ae5c5408a70b"}],"took":5710,"n":124,"at":1798321255600}
+{"type":"finished","life":"L11","done":{"title":"The buns first, five things to buy","summary":"The baking does the talking, with five big sellers below.","page":"index.html","sections":[],"at":1798321255437},"held":[{"kind":"publish","to":"hollisstreetbakery.example","text":"Put index.html and the kit folder live as the home page."}],"files":[{"path":"index.html","bytes":1791,"sha":"b00778d1a0c852bb"},{"path":"notes/what-people-say.md","bytes":63,"sha":"2b0779c62584fb39"},{"path":"notes/what-sells.md","bytes":193,"sha":"4288ae5c5408a70b"}],"took":5887,"n":125,"at":1798321255619}
+{"type":"spend","usd":0,"calls":42,"n":126,"at":1798321255970}
+{"type":"step","life":"L13","kind":"hold","text":"Got the page ready to publish","n":127,"at":1798321256007}
+{"type":"finished","life":"L13","done":{"title":"The bread first, all 23 on the board","summary":"The baking does the talking, with every price on one board.","page":"index.html","sections":[],"at":1798321255991},"held":[{"kind":"publish","to":"hollisstreetbakery.example","text":"Put index.html and the kit folder live as the home page."}],"files":[{"path":"index.html","bytes":2455,"sha":"2db3d587d7ffc5e1"},{"path":"notes/what-people-say.md","bytes":63,"sha":"2b0779c62584fb39"},{"path":"notes/what-sells.md","bytes":193,"sha":"4288ae5c5408a70b"}],"took":6281,"n":128,"at":1798321256171}
+{"type":"settled","n":129,"at":1798321256171}
+{"type":"answered","life":"L0","answer":"The five","by":"you","n":130,"at":1798321260414}
+{"type":"answered","life":"L1","answer":"Biscuit stars","by":"you","n":131,"at":1798321261324}
+{"type":"answered","life":"L3","answer":"Ugly sweater","by":"you","n":132,"at":1798321262241}
+{"type":"chosen","life":"L8","lead":7766,"n":133,"at":1798321262242}

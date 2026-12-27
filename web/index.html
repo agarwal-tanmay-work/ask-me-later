@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Me Later: an agent that never waits for you</title>
+<meta name="description" content="When this agent has a question for you, it copies its whole computer and finishes the job once for every answer. Answer whenever you like. Yours is already done.">
+<meta property="og:title" content="Ask Me Later">
+<meta property="og:description" content="An agent that never waits for you. It copies its whole computer and finishes the job once for every answer you might give.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/og.png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A transit map. One line, a website for my bakery, meets a question and splits, again and again, into eight finished websites.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#fbfcfa">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/hammersmith-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#panel">Skip to the agent</a>
+
+<header class="bar">
+  <a class="logo" href="/" aria-label="Ask Me Later, start again">
+    <svg viewBox="0 0 34 26" width="34" height="26" aria-hidden="true"><path class="l1" d="M2 11.5h8.5q2 0 3.4-1.4l3.7-3.7Q19 5 21 5h11"/><path class="l2" d="M2 14.5h8.500q2 0 3.400 1.400l3.700 3.700Q19 21 21 21h11"/><rect x="5.500" y="7.500" width="8" height="11" rx="4"/></svg>
+    <span>Ask Me Later</span>
+  </a>
+  <nav aria-label="On this page">
+    <a href="#how">How it works</a>
+    <a href="#sprites">Why Sprites</a>
+    <a href="#fair">Fair questions</a>
+    <a id="source" hidden>Source</a>
+    <span id="account"></span>
+  </nav>
+</header>
+
+<main>
+  <section class="trip" id="trip" aria-label="The agent">
+    <div class="panel" id="panel" tabindex="-1">
+      <!-- What is here before the script runs, and what a page without scripts still says. -->
+      <h1>When you come to a fork in the road, take it.</h1>
+      <p class="lead">Agents stop and wait whenever a decision is yours. This one copies its whole computer, once for each answer, and finishes every version. Answer whenever you like. Yours is already done.</p>
+      <noscript><p class="notice">The live map needs JavaScript. Everything below works without it.</p></noscript>
+    </div>
+    <div class="map" id="map" role="group" aria-label="Map of every version"></div>
+  </section>
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+
+  <section class="how" id="how">
+    <h2>One computer becomes eight</h2>
+    <ol class="steps">
+      <li>
+        <svg viewBox="0 0 260 120" aria-hidden="true"><path class="ln a" d="M8 60h150"/><path class="track" d="M158 60h94"/><rect class="stop" x="147" y="44" width="22" height="32" rx="11"/></svg>
+        <h3>It stops at a question that’s yours</h3>
+        <p>First it does everything it can on its own. When it reaches something only you can decide, it saves its whole computer: your files, its half-finished work, and its own mind, which is one file holding everything said so far.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 260 120" aria-hidden="true"><path class="ln a" d="M8 60h54M62 55.500h14l19-19q3-3 7-3h150"/><path class="ln e" d="M62 64.500h14l19 19q3 3 7 3h150"/><rect class="stop" x="51" y="44" width="22" height="32" rx="11"/><g class="car"><rect x="168" y="26" width="30" height="15" rx="5"/><rect class="glass" x="173" y="30" width="6" height="7" rx="1.500"/><rect class="glass" x="181.500" y="30" width="6" height="7" rx="1.500"/><rect class="glass" x="190" y="30" width="4.500" height="7" rx="1.500"/></g><g class="car"><rect x="140" y="79" width="30" height="15" rx="5"/><rect class="glass" x="145" y="83" width="6" height="7" rx="1.500"/><rect class="glass" x="153.500" y="83" width="6" height="7" rx="1.500"/><rect class="glass" x="162" y="83" width="4.500" height="7" rx="1.500"/></g></svg>
+        <h3>It copies itself, once per answer</h3>
+        <p>The likeliest answer carries on where it is. Every other answer gets a copy of the whole computer. Each copy is told something different, takes it as final, and gets on with it. At the next question, they split again.</p>
+      </li>
+      <li>
+        <svg viewBox="0 0 260 120" aria-hidden="true"><g class="off"><path class="ln a" d="M8 60h40l14-14q3-3 7-3h42l12-12q3-3 7-3h96"/><path class="in" d="M8 60h40l14-14q3-3 7-3h42l12-12q3-3 7-3h96"/><path class="ln g" d="M118 80l12 12q3 3 7 3h90"/><path class="in" d="M118 80l12 12q3 3 7 3h90"/></g><path class="ln e big" d="M8 60h40l14 14q3 3 7 3h46l8-8q3-3 7-3h98"/><rect class="stop" x="37" y="44" width="22" height="32" rx="11"/><rect class="tick a" x="226" y="17" width="7" height="22"/><rect class="tick e" x="226" y="53" width="8" height="26"/><rect class="tick g" x="226" y="84" width="7" height="22"/></svg>
+        <h3>You pick which one was real</h3>
+        <p>Answer tonight or next week. The version you pick is already finished, and the others go to sleep in case you change your mind. Only then is anything sent, booked or published, and only once.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="sprites" id="sprites">
+    <div class="intro">
+      <h2>Why this needs Sprites</h2>
+      <p>You can start eight containers anywhere. What you can’t do is take one that is halfway through a thought and split it, disk and all, in a few seconds. Everything here rests on that.</p>
+    </div>
+    <div class="table" tabindex="0" role="region" aria-label="What each part of Sprites does here">
+      <table>
+        <thead><tr><th scope="col">Sprites can</th><th scope="col">so the agent can</th><th scope="col">and without it</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Checkpoint</th><td>keep the exact moment it asked</td><td>changing your mind would mean starting the job again</td></tr>
+          <tr><th scope="row">Fork</th><td>live out every answer from that moment, at the same time</td><td>every version would do the same reading and the same groundwork again</td></tr>
+          <tr><th scope="row">Restore</th><td>reach all eight endings with a single computer, one after another</td><td>you would need a paid plan to try it</td></tr>
+          <tr><th scope="row">Connectors</th><td>use every service below without holding a key</td><td>copying the computer would copy its keys, seven times</td></tr>
+          <tr><th scope="row">Network policy</th><td>seal every copy off from the internet</td><td>a copy following the wrong answer could do something real</td></tr>
+          <tr><th scope="row">Service grants</th><td>let the hub, and only the hub, talk to a copy’s mind</td><td>there would be a token on every machine</td></tr>
+          <tr><th scope="row">Sleep and wake</th><td>keep the versions you didn’t pick until you change your mind</td><td>you would pay for eight idle servers, or lose seven of the answers</td></tr>
+          <tr><th scope="row">A URL for each</th><td>show you any version on the computer that made it</td><td>you would have to take our word for it</td></tr>
+          <tr><th scope="row">Automations</th><td>start tonight’s jobs while you sleep, and report in the morning</td><td>something else would have to stay awake to wake it</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="crew" id="crew">
+    <h2>Everyone has a job</h2>
+    <ul id="connectors"></ul>
+  </section>
+
+  <section class="fair" id="fair">
+    <h2>Fair questions</h2>
+    <div>
+      <details><summary>Isn’t that eight times the work?</summary><p>No. Everything before a question is done once and shared, because a copy starts with all of it. Eight versions of the bakery site share the reading, and the pairs share more. The model’s cache is shared too, since the copies have said the same things up to the point where they split. The meter under the map is the real bill for the run you’re looking at.</p></details>
+      <details><summary>Why not ask me everything at the start?</summary><p>Because the good questions turn up halfway through. It can’t ask whether the dog should be the star of your website until it has read your reviews and found that 14 of the 31 are about the dog.</p></details>
+      <details><summary>What if none of the answers is right?</summary><p>Type your own. It goes back to the moment it asked, takes your answer from there, and does that one as well. Everything it had done before the question is still done.</p></details>
+      <details><summary>Could two versions both send something?</summary><p>No version can send anything. They have no keys and no way out to the internet. When a version wants to send, book or buy, it writes that down. When you make one version real, the hub does what that version wrote down, once, however many times you click.</p></details>
+      <details><summary>How does it know which answer is likeliest?</summary><p>It looks at what you chose before, the way a processor guesses which way a branch will go. Each option is turned into a decision you might have made, and Pinecone finds the real one closest to it. A wrong guess costs a little time and never an answer, because every version gets finished anyway.</p></details>
+      <details><summary>What if a job has ten questions?</summary><p>That would be 1,024 endings, so it doesn’t finish them all. It keeps going with the few likeliest at every step and rests the others. If you surprise it, it wakes the right one, or goes back to the moment it asked, and catches up.</p></details>
+      <details><summary>How do I know the copies are real?</summary><p>Open one. Every finished version has its own address, served by the computer that made it, with a diary of what that computer did and what it was told. When this page is using stand-ins instead, it says so under the map.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Made for Fly.io’s Hack-mas 2026. The advice about the fork is Yogi Berra’s.</p>
+  <p><button type="button" id="sweater" aria-pressed="false">Put this page in an ugly sweater</button></p>
+</footer>
+</body>
+</html>

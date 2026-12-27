@@ -1,0 +1,8 @@
+{
+  "title": "A website for my bakery",
+  "blurb": "23 items, 31 reviews and a dog called Biscuit",
+  "ask": "Make a one-page website for my bakery. Everything you need is in the folder.",
+  "today": "Sunday, December 27",
+  "page": true,
+  "more": "Write one file called index.html. Style it only with kit/kit.css and the pictures in kit/, which kit/README.txt explains. No scripts, no other stylesheets, nothing from outside the folder."
+}

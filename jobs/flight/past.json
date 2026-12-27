@@ -1,0 +1,32 @@
+[
+ {
+  "ask": "Take the early flight, or move the meeting?",
+  "chose": "The early flight",
+  "means": "No extra cost and time to spare."
+ },
+ {
+  "ask": "Lena overnight, or ask Tom?",
+  "chose": "Lena stays over",
+  "means": "Pickle never notices I've gone."
+ },
+ {
+  "ask": "The hotel, or Mira's sofa bed?",
+  "chose": "Mira's sofa bed",
+  "means": "Money saved, and dinner with my sister."
+ },
+ {
+  "ask": "Lunch with Mira, or quiet time to prepare?",
+  "chose": "Lunch with Mira",
+  "means": "I never see her enough."
+ },
+ {
+  "ask": "Tuesday in person, or Monday online?",
+  "chose": "In person",
+  "means": "See people when you can."
+ },
+ {
+  "ask": "The meeting went online. Still travel, or stay home?",
+  "chose": "Stay home",
+  "means": "Get the refund."
+ }
+]
