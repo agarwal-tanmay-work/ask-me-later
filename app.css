@@ -94,6 +94,9 @@ button { cursor: pointer; }
 .biscuit[data-look="left"] .eyes { translate: -7px 5px; } .biscuit[data-look="right"] .eyes { translate: 7px 5px; }
 .biscuit[data-look="left"] .ear, .biscuit[data-look="right"] .ear { transform: rotate(-9deg); } .biscuit:is([data-look="left"], [data-look="right"]) .ear.r { transform: rotate(9deg); }
 @keyframes blink-eyes { 0%, 95%, 100% { transform: none; } 97.500% { transform: scaleY(.08); } }
+.biscuit[data-mood="listens"] .ear.l { transform: rotate(16deg); } .biscuit[data-mood="listens"] .ear.r { transform: rotate(-16deg); }
+.biscuit[data-mood="asks"] { animation: talks .42s ease-in-out infinite alternate; } @keyframes talks { to { translate: 0 -5px; } }
+:root .sign-button.talk svg { width: 22px; height: 22px; } :root .sign-button.talk svg path { fill: currentColor; stroke: none; } .talk { min-height: 54px; } #listening:empty { display: none; } #listening { margin-top: 10px; }
 .bubble { position: relative; margin-top: 0 !important; padding: 22px 22px 14px; border-radius: 18px; background: #fffaf0; color: #10131a; display: grid; gap: 12px; z-index: 1; }
 .bubble h2 { font-size: clamp(25px, 2.100vw, 34px); flex: 1; }
 .bubble .asks { flex-wrap: nowrap; align-items: start; }
