@@ -122,7 +122,7 @@ export class TransitMap {
       this.root.prepend(this.heads);
     }
     const edges = [0, ...stops, this.w];
-    [...this.heads.children].forEach((el, i) => { el.style.left = `${edges[i]}px`; el.style.width = `${edges[i + 1] - edges[i]}px`; });
+    [...this.heads.children].forEach((el, i) => { if (i && i < stops.length) el.textContent = edges[i + 1] - edges[i] < 132 ? `After Q${i}` : `After question ${i}`; el.style.left = `${edges[i]}px`; el.style.width = `${edges[i + 1] - edges[i]}px`; });
   }
 
   // ---- making and dressing the parts ----------------------------------------------------------------------------------

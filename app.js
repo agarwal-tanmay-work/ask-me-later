@@ -1,13 +1,14 @@
 // The page: a panel on the left where you and the agent talk, and a map on the right of everything it is doing.
 
 import { LETTERS, TransitMap, doing } from './map.js';
-import { Live, Picture, Recording, clock, fetchLog, pace, span, startRun } from './run.js';
+import { Live, Picture, Recording, clock, fetchLog, span, startRun, tape } from './run.js';
 import { HOME, at, awake } from './where.js';
+import { files, memory, voice } from './partners.js';
 
-const $ = (id) => document.getElementById(id);
+export const $ = (id) => document.getElementById(id);
 
 /** h('p', { class: 'why' }, 'text', child, …) */
-function h(tag, props = {}, ...kids) {
+export function h(tag, props = {}, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props ?? {})) {
     if (v === null || v === undefined || v === false) continue;
@@ -18,21 +19,24 @@ function h(tag, props = {}, ...kids) {
   el.append(...kids.flat().filter((x) => x !== null && x !== undefined && x !== false));
   return el;
 }
-const art = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstElementChild; };
+export const art = (html) => { const t = document.createElement('template'); t.innerHTML = html; return t.content.firstElementChild; };
 const FORK = '<svg viewBox="0 0 34 26" aria-hidden="true"><path stroke="#ff6a5f" d="M2 11.5h8.5q2 0 3.4-1.4l3.7-3.7Q19 5 21 5h11"/><path stroke="#3fd0d8" d="M2 14.5h8.5q2 0 3.4 1.4l3.7 3.7Q19 21 21 21h11"/></svg>';
-const MIC = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a3.2 3.2 0 0 0-3.2 3.2v5a3.2 3.2 0 0 0 6.4 0v-5A3.2 3.2 0 0 0 10 1zM4 8.800a1 1 0 0 0-2 0 8 8 0 0 0 7 7.900V18H7a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-1.300a8 8 0 0 0 7-7.900 1 1 0 0 0-2 0 6 6 0 0 1-12 0z"/></svg>';
-const SPEAKER = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9.300 2.300 5 6H2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3l4.300 3.700A1 1 0 0 0 11 17V3a1 1 0 0 0-1.700-.7zM13.700 6.300a1 1 0 0 0 0 1.400 3.300 3.300 0 0 1 0 4.600 1 1 0 1 0 1.400 1.400 5.300 5.300 0 0 0 0-7.400 1 1 0 0 0-1.400 0z"/></svg>';
+export const MIC = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1a3.2 3.2 0 0 0-3.2 3.2v5a3.2 3.2 0 0 0 6.4 0v-5A3.2 3.2 0 0 0 10 1zM4 8.800a1 1 0 0 0-2 0 8 8 0 0 0 7 7.900V18H7a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-1.300a8 8 0 0 0 7-7.900 1 1 0 0 0-2 0 6 6 0 0 1-12 0z"/></svg>';
+export const SPEAKER = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9.300 2.300 5 6H2a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h3l4.300 3.700A1 1 0 0 0 11 17V3a1 1 0 0 0-1.700-.7zM13.700 6.300a1 1 0 0 0 0 1.400 3.300 3.300 0 0 1 0 4.600 1 1 0 1 0 1.400 1.400 5.300 5.300 0 0 0 0-7.400 1 1 0 0 0-1.400 0z"/></svg>';
 
-const page = { state: null, source: null, picture: null, view: '', look: null, job: 'bakery', ask: '', wrong: '', busy: false, lost: false, seen: new Set() };
+// He is drawn once, in the page itself, and moves along whenever the panel is built again.
+const BISCUIT = $('biscuit'), PAWS = $('paws');
+
+export const page = { giving: false, state: null, source: null, picture: null, view: '', look: null, job: 'bakery', ask: '', wrong: '', busy: false, lost: false, seen: new Set() };
 
 // ---- starting up ---------------------------------------------------------------------------------------------------
 
 const map = new TransitMap($('map'), {
   card,
   onLife: (id) => look(id),
-  onStation: (id) => { page.look = id; draw(); $('panel').focus({ preventScroll: true }); if (innerWidth <= 1220) $('panel').scrollIntoView({ behavior: 'smooth' }); },
+  onStation: (id) => { page.look = id; draw(); $('panel').focus({ preventScroll: true }); if (innerWidth <= 1040) $('panel').scrollIntoView({ behavior: 'smooth' }); },
 });
-const meter = h('div', { class: 'meter' });
+const meter = h('div', { class: 'meter night' });
 $('trip').after(meter);
 
 boot().catch((e) => { page.wrong = e.message; draw(); });
@@ -52,7 +56,10 @@ async function boot() {
 function chrome() {
   const { state } = page;
   if (state.source) { $('source').href = state.source; $('source').hidden = false; }
-  $('connectors').replaceChildren(...state.connectors.map((c) => h('li', {}, h('b', {}, c.name), h('p', {}, c.does), h('span', { class: c.on ? 'on' : '' }, c.on ? 'Connected' : 'Not connected here'))));
+  if (state.film) { $('film').href = state.film; $('film').hidden = false; }
+  voice(); memory();
+  const shown = ['Deepgram', 'Pinecone', 'Box'];
+  $('connectors').replaceChildren(...state.connectors.filter((c) => c.on || shown.includes(c.name)).map((c) => h('li', {}, h('b', {}, c.name), h('p', {}, c.does), h('span', { class: c.on ? 'on' : '' }, c.on ? 'Connected' : 'Not connected here'))));
   if (state.login) {
     $('account').replaceChildren(state.me
       ? h('a', { class: 'account', href: '/auth/out', title: `Signed in as ${state.me.email}` }, `Sign out ${state.me.name}`)
@@ -74,7 +81,7 @@ function put(source) {
   source.open((e) => { page.picture.add(e); changed(e); }, (lost) => { if (lost !== page.lost) { page.lost = lost; draw(); } });
 }
 
-/** Before anyone presses anything: play a run that already happened, on a loop. */
+/** Before anyone presses anything: a real run, with its first question open. Whoever is here answers it, now. */
 async function attract() {
   page.view = 'home';
   draw();
@@ -83,7 +90,7 @@ async function attract() {
   try {
     const { log } = await fetchLog(rec.id);
     if (page.view !== 'home') return;
-    put(new Recording(rec.id, log, { speed: pace(log) }));
+    put(new Recording(rec.id, log, { speed: Math.max(1, tape(log).length / 9000), untilAnswered: true, late: true }));
   } catch { /* An empty map is fine. The button still works. */ }
 }
 
@@ -111,8 +118,9 @@ async function start() {
     remember(id, key);
     history.pushState(null, '', `/r/${id}`);
     page.view = 'run';
+    page.giving = false;
     put(new Live(id, key));
-    if (innerWidth <= 1220) $('panel').scrollIntoView({ behavior: 'smooth' });
+    if (innerWidth <= 1040) $('panel').scrollIntoView({ behavior: 'smooth' });
   } catch (e) {
     page.wrong = e.message;
   }
@@ -120,19 +128,9 @@ async function start() {
   draw();
 }
 
-/** The same thing without spending anything: a finished run, answered by whoever is here. */
-async function replay() {
-  const rec = page.state.recordings[page.job];
-  try {
-    const { log } = await fetchLog(rec.id);
-    page.view = 'run';
-    put(new Recording(rec.id, log, { speed: pace(log), untilAnswered: true }));
-  } catch (e) { page.wrong = e.message; }
-  draw();
-}
-
 function home() {
   if (!HOME) history.pushState(null, '', '/');
+  page.giving = false;
   page.source?.close();
   attract();
 }
@@ -145,32 +143,25 @@ const remember = (id, key) => { try { localStorage.setItem(`run-${id}`, key); } 
 
 function changed(e) {
   map.place(false);
-  if (page.view === 'home') { drawMeter(); return loop(); }
-  if (e.type === 'asked' && e.life === 'L0') tell(`It has a question: ${e.question.ask}`);
-  if (e.type === 'finished') { const n = page.picture.finished().length; tell(`${n} version${n === 1 ? '' : 's'} finished.`); }
+  if (e.type === 'finished' || e.type === 'filed' || e.type === 'chosen' || e.type === 'answered') files(page.picture);
+  if (page.view !== 'home' && e.type === 'asked' && e.life === 'L0') tell(`It has a question: ${e.question.ask}`);
+  if (page.view !== 'home' && e.type === 'finished') { const n = page.picture.finished().length; tell(`${n} version${n === 1 ? '' : 's'} finished.`); }
   if (e.type === 'answered') page.look = null;
   if (e.type === 'chosen') {
     const [n, unit] = span(Math.abs(e.lead));
     tell(e.lead > 0 ? `Your version was finished ${n} ${unit} before you answered.` : 'Your version is finished.');
     const done = page.picture.life(e.life);
     // Let the line light up, and leave time to read the number: it is the whole point. Then show what is at the end.
-    if (!page.seen.has(e.life)) { page.seen.add(e.life); setTimeout(() => { if (page.picture.chosen === e.life && !viewer.open) view(done.id); }, 3400); }
+    if (!page.seen.has(e.life)) { page.seen.add(e.life); setTimeout(() => { if (page.picture.chosen === e.life && !viewer.open) view(done.id); }, page.view === 'home' ? 2600 : 3400); }
   }
   if (e.type === 'real' && viewer.open) view(page.picture.chosen);
   draw();
 }
 
-let again = 0;
-function loop() {
-  if (!page.source?.over && page.source?.i < page.source?.log?.length) return;
-  clearTimeout(again);
-  again = setTimeout(() => { if (page.view === 'home' && !document.hidden) attract(); }, 14_000);
-}
-
-const tell = (text) => { $('status').textContent = text; };
+export const tell = (text) => { $('status').textContent = text; };
 
 /** Do something the hub might refuse, and say so where it was asked. */
-async function act(f) {
+export async function act(f) {
   page.wrong = '';
   try { await f(); } catch (e) { page.wrong = e.message; }
   draw();
@@ -198,22 +189,59 @@ function draw() {
 /** What the panel should be showing, as a key that changes only when it has to be built again. */
 function scene() {
   const pic = page.picture;
-  if (!page.state) return ['error', () => [h('h1', {}, 'When you come to a fork in the road, take it.')]];
-  if (page.view === 'home') return [`home ${page.job}`, homeScene];
+  if (!page.state) return ['error', () => [h('h1', {}, h('span', {}, 'Take your time.'), ' ', h('span', {}, 'It’s already done.'))]];
+  if (page.giving) return [`giving ${page.job}`, givingScene];
+  if (page.view === 'home' && !pic?.life('L0')) return ['hello', () => hello(null)];
   if (!pic?.life('L0')) return ['wait', () => [h('h2', {}, 'Getting a computer ready')]];
 
   const looking = page.look ? pic.life(page.look) : null;
   if (looking?.question) return [`ask ${looking.id} ${pic.answers.get(looking.id)} ${looking.hold > 0} ${pic.real ? 1 : 0} ${pic.returned}`, () => askScene(looking)];
   const open = pic.open();
+  if (page.view === 'home' && open) return [`hello ${open.id}`, () => hello(open)];
   if (open) return [`ask ${open.id} ${pic.answers.size} ${open.hold > 0} ${pic.returned}`, () => askScene(open)];
   if (pic.chosen) return [`done ${pic.chosen} ${pic.lead} ${pic.real ? 1 : 0}`, doneScene];
   const at = pic.way().at(-1);
   return [`work ${at.id} ${at.state} ${pic.answers.size}`, () => workScene(at)];
 }
 
-function homeScene() {
+const NEXT = ['One down. Next question.', 'Last one.'];
+
+/** The front page: Biscuit asks what the agent really asked, and the answer has been finished for days. */
+function hello(life) {
+  const pic = page.picture, src = page.source, q = life?.question, n = pic?.answers.size ?? 0;
+  const demo = page.state.demos.find((d) => d.key === pic?.job?.key);
+  const say = (text) => act(async () => {
+    src.rush();
+    await src.answer(life.id, text);
+    if (page.picture.open()) tell(`${NEXT[n] ?? 'Next.'} ${page.picture.open().question.ask}`);
+    ($('panel').querySelector('.option') ?? $('panel').querySelector('.sign-button'))?.focus({ preventScroll: true });
+  });
+  const first = (t) => /^.{20,}?[.!?](?=\s)/.exec(t)?.[0] ?? t; // the reason, without the small print
+  return [
+    h('h1', {}, h('span', {}, 'Take your time.'), ' ', h('span', {}, 'It’s already done.')),
+    h('div', { class: n ? 'hello again' : 'hello' },
+      n === 0 ? h('p', { class: 'lead' }, 'This agent never waits for you. When it has a question, it copies its whole computer and finishes the job once for every answer.') : routeList(),
+      BISCUIT, PAWS),
+    h('div', { class: 'bubble' },
+      h('div', { class: 'row asks' }, h('h2', {}, q ? q.ask : 'Fetching a real job'), q && (page.state.voice || page.state.spoken) && h('button', { class: 'mic', type: 'button', 'aria-label': 'Hear the question', onclick: () => speak(life.id) }, art(SPEAKER))),
+      q && h('p', { class: 'why' }, first(q.why)),
+      h('div', { class: 'options two' }, (q?.options ?? []).map((o) => h('button', { class: 'option', type: 'button', 'data-keep': `o-${o.label}`, onclick: () => say(o.label) }, h('b', {}, o.label)))),
+      q && h('p', { class: 'hunch' }, `Question ${n + 1} of ${pic.questions}, from a real job${demo ? `: “${demo.title}”` : ''}`)),
+    h('div', { class: 'row' },
+      h('button', { class: 'small-button', type: 'button', 'data-keep': 'give', onclick: () => { give(); } }, HOME ? 'Try another job' : 'Give it a job, live'),
+      page.state.film && h('a', { class: 'plain-button', href: page.state.film, target: '_blank', rel: 'noopener' }, 'Watch the film, 2 min')),
+  ];
+}
+
+function give() {
+  page.giving = true;
+  draw();
+  $('panel').focus({ preventScroll: true });
+  if ($('panel').getBoundingClientRect().top < 0) $('panel').scrollIntoView();
+}
+
+function givingScene() {
   const { state } = page;
-  const own = state.own;
   const pick = (key, title, blurb) => {
     const input = h('input', { type: 'radio', name: 'job', value: key, 'data-keep': `job-${key}`, onchange: () => { page.job = key; page.wrong = ''; draw(); if (key !== 'own') attract(); } });
     input.checked = page.job === key;
@@ -221,16 +249,18 @@ function homeScene() {
   };
   const text = page.job === 'own' ? h('textarea', { 'data-keep': 'own', 'aria-label': 'Your job', maxlength: 1200, placeholder: 'Plan a surprise birthday for my dad, who hates surprises. Saturday, eight people, $200.', oninput: (e) => { page.ask = e.target.value; } }) : null;
   if (text) text.value = page.ask;
+  const back = (e) => { e?.preventDefault(); page.giving = false; page.wrong = ''; if (page.job === 'own') { page.job = 'bakery'; attract(); } draw(); };
   return [
-    h('h1', {}, 'When you come to a fork in the road, take it.'),
-    h('p', { class: 'lead' }, 'Agents stop and wait whenever a decision is yours. This one copies its whole computer, once for each answer, and finishes every version. Answer whenever you like. Yours is already done.'),
+    h('h2', { class: 'big' }, HOME ? 'Three real jobs' : 'Give it a job'),
+    h('p', { class: 'why' }, HOME
+      ? 'The computers that do this live are off at the moment. These are recordings of them, and every version in them was finished by one.'
+      : 'It works on real Sprites while you watch, or while you don’t. A job takes about five minutes.'),
     h('div', {},
-      h('fieldset', { class: 'jobs' }, h('legend', {}, 'Give it a job'), state.demos.map((d) => pick(d.key, d.title, d.blurb)), own && pick('own', 'Something of your own', 'Type it, and it works from that')),
+      h('fieldset', { class: 'jobs' }, h('legend', { class: 'gone' }, 'The job'), state.demos.map((d) => pick(d.key, d.title, d.blurb)), state.own && pick('own', 'Something of your own', 'Type it, and it works from that')),
       text),
-    h('div', { class: 'row go' },
-      !HOME && h('button', { class: 'sign-button', type: 'button', 'data-keep': 'start', disabled: page.busy, onclick: start }, page.busy ? 'Getting a computer ready' : 'Start'),
-      page.job !== 'own' && state.recordings[page.job] && h('button', { class: HOME ? 'sign-button' : 'plain-button', type: 'button', onclick: replay }, HOME ? 'Answer the one that’s playing' : 'Or answer the one that’s playing')),
-    HOME && h('p', { class: 'hunch' }, 'The computers that do this for real are off at the moment. This is a recording of them, and every version in it was finished by one.'),
+    !HOME && state.rests > Date.now() && h('p', { class: 'notice' }, 'The free model has done all it does in a day, so nothing new can start just now. The three jobs above are real runs, and you can answer those.'),
+    !HOME && h('button', { class: 'sign-button', type: 'button', 'data-keep': 'start', disabled: page.busy || state.rests > Date.now(), onclick: start }, page.busy ? 'Getting a computer ready' : 'Start'),
+    h('p', {}, h('button', { class: page.job !== 'own' && HOME ? 'sign-button' : 'plain-button', type: 'button', onclick: back }, page.job === 'own' ? 'Back' : 'Answer the one on the map')),
     state.me?.jobs.length ? h('p', {}, 'Your jobs: ', ...state.me.jobs.slice(0, 4).flatMap((j, i) => [i ? ', ' : '', h('a', { href: `/r/${j.id}` }, j.title)])) : null,
   ];
 }
@@ -300,8 +330,9 @@ function routeList() {
   const way = pic.way().filter((l) => pic.answers.has(l.id));
   if (!way.length) return null;
   return h('ol', { class: 'route' }, way.map((l) => {
-    const kid = pic.life(pic.answers.get(l.id));
-    return h('li', { line: kid.color }, h('b', {}, kid.answer), !pic.real && page.source.canAct && page.look !== l.id && h('button', { class: 'plain-button', type: 'button', 'aria-label': `Change “${kid.answer}”`, onclick: () => { page.look = l.id; page.wrong = ''; draw(); } }, 'Change'));
+    const kid = pic.life(pic.answers.get(l.id)), bet = pic.order(l)[0];
+    const guessed = bet.guess.p < 0.55 ? null : h('small', { title: bet.guess.because }, bet === kid ? 'as it guessed' : 'a surprise');
+    return h('li', { line: kid.color }, h('span', {}, h('b', {}, kid.answer), ' ', guessed), !pic.real && page.source.canAct && page.look !== l.id && h('button', { class: 'plain-button', type: 'button', 'aria-label': `Change “${kid.answer}”`, onclick: () => { page.look = l.id; page.wrong = ''; draw(); } }, 'Change'));
   }));
 }
 
@@ -309,24 +340,28 @@ function doneScene() {
   const pic = page.picture, life = pic.life(pic.chosen), src = page.source;
   const [n, unit] = span(Math.abs(pic.lead));
   const early = pic.lead > 0;
-  const at = (t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  const long = Math.abs(pic.lead) > 20 * 3_600_000;
+  const at = (t) => new Date(t).toLocaleString([], { ...(long ? { month: 'long', day: 'numeric' } : { second: '2-digit' }), hour: 'numeric', minute: '2-digit' });
+  const visiting = page.view === 'home';
   return [
-    h('div', {}, h('p', { class: 'count' }, early ? n : clock(life.took)), h('p', {}, early ? `${unit} before you answered, it was finished.` : 'to finish it. You were quicker this time.')),
-    h('dl', { class: 'times' }, h('dt', {}, 'Finished'), h('dd', {}, at(life.finishedAt)), h('dt', {}, 'You answered'), h('dd', {}, at(pic.answeredAt))),
-    h('div', {}, h('h2', {}, life.done.title), h('p', { class: 'why' }, life.done.summary)),
+    visiting && early
+      ? h('div', { class: 'hello won' }, h('div', {}, h('p', { class: 'count said' }, `${n} ${unit}`), h('p', {}, 'before you clicked, it was finished.')), BISCUIT, PAWS)
+      : h('div', {}, h('p', { class: 'count' }, early ? n : clock(life.took)), h('p', {}, early ? `${unit} before you answered, it was finished.` : 'to finish it. You were quicker this time.')),
+    !visiting && h('dl', { class: 'times' }, h('dt', {}, 'Finished'), h('dd', {}, at(life.finishedAt)), h('dt', {}, 'You answered'), h('dd', {}, at(pic.answeredAt))),
+    !visiting && h('div', {}, h('h2', {}, life.done.title), h('p', { class: 'why' }, life.done.summary)),
     h('button', { class: 'sign-button', type: 'button', 'data-keep': 'open', onclick: () => view(life.id) }, life.done.page ? 'Open the page' : 'Open the plan'),
     routeList(),
     pic.real
       ? h('p', { class: 'notice' }, 'This one is real now', address(pic.real) ? [', and ', h('a', { href: address(pic.real), target: '_blank', rel: 'noopener' }, 'up on the web')] : '', '. The others are asleep.')
-      : h('p', { class: 'hunch' }, 'Changed your mind? Change an answer. That version is finished too.'),
-    h('p', { class: 'push' }, h('button', { class: 'plain-button', type: 'button', onclick: home }, 'Give it another job')),
+      : h('p', { class: 'hunch' }, visiting ? `It was done on ${at(life.finishedAt)}, and you chose it on ${at(pic.answeredAt)}. Change an answer: that version is done too.` : 'Changed your mind? Change an answer. That version is finished too.'),
+    h('p', { class: 'push' }, h('button', { class: visiting ? 'small-button' : 'plain-button', type: 'button', onclick: visiting ? give : home }, visiting ? (HOME ? 'Try another job' : 'Now give it a job, live') : 'Give it another job')),
   ];
 }
 
 /** The parts that change every second, without building the panel again. */
 function tick() {
   const pic = page.picture;
-  if (!pic?.job || page.view === 'home') return;
+  if (!pic?.job) return;
   const hold = $('hold');
   if (hold) { const l = pic.open(); hold.textContent = String(Math.max(0, Math.ceil(((l?.hold ?? 0) - page.source.now()) / 1000))); }
   const log = $('log');
@@ -355,17 +390,17 @@ function drawMeter() {
   meter.hidden = false;
   const { computers, brain } = pic.job;
   const fake = computers !== 'sprites' || brain === 'a script';
-  const run = src.recorded ? (src.i < src.log.length && src.speed > 1 && src.speed < 1000 ? `Recording of ${new Date(pic.startedAt).toLocaleDateString([], { month: 'long', day: 'numeric' })}, played at ${Math.round(src.speed)}×` : `Recording of ${new Date(pic.startedAt).toLocaleDateString([], { month: 'long', day: 'numeric' })}`) : 'Live';
+  const run = src.recorded ? (src.i < src.log.length && src.speed > 1 && src.speed < 1000 && !src.late ? `Recording of ${new Date(pic.startedAt).toLocaleDateString([], { month: 'long', day: 'numeric' })}, played at ${Math.round(src.speed)}×` : `Recording of ${new Date(pic.startedAt).toLocaleDateString([], { month: 'long', day: 'numeric' })}`) : 'Live';
   const copies = [...pic.lives.values()].filter((l) => l.seat?.how === 'copied').map((l) => l.seat.ms).sort((a, b) => a - b);
   const mid = copies[copies.length >> 1];
   const g = page.state.guesses;
   const parts = [
     ['b', run],
-    [null, clock((pic.settled && !pic.chosen ? Math.max(...[...pic.lives.values()].map((l) => l.finishedAt ?? l.askedAt ?? 0)) : pic.chosen ? pic.life(pic.chosen).finishedAt : src.now()) - pic.startedAt), ' on the clock'],
+    [null, clock((pic.settled && !pic.chosen ? Math.max(...[...pic.lives.values()].map((l) => l.finishedAt ?? l.askedAt ?? 0)) : pic.chosen ? pic.life(pic.chosen).finishedAt : src.late ? src.tape.real(src.played()) : src.now()) - pic.startedAt), ' on the clock'],
     [null, `${pic.computers()}`, ` computer${pic.computers() === 1 ? '' : 's'}`],
     copies.length ? [null, `${mid < 950 ? `${mid} ms` : `${(mid / 1000).toFixed(1)} s`}`, ' to copy one'] : null,
     brain === 'a script' ? null : [null, pic.usd < 0.01 ? `${(pic.usd * 100).toFixed(2)}¢` : `$${pic.usd.toFixed(2)}`, ` spent on ${brain}`],
-    g.total >= 5 && brain !== 'a script' ? [null, `${g.right} of ${g.total}`, ' guesses right so far'] : null,
+    g.total >= 20 && brain !== 'a script' ? [null, `${g.right} of ${g.total}`, ' guesses right so far'] : null,
   ].filter(Boolean);
   const fakes = fake ? `Rehearsal: ${[computers !== 'sprites' && 'folders stand in for Sprites', brain === 'a script' && 'a script stands in for the model'].filter(Boolean).join(', ')}` : '';
   const key = JSON.stringify([parts, fakes, page.view]);
@@ -385,7 +420,9 @@ function card(el, life, pic) {
   if (life.state === 'trouble') return el.replaceChildren(h('div', { class: 'stuck' }, badge, life.trouble, page.source.canAct && !page.source.recorded && h('button', { class: 'plain-button', type: 'button', onclick: () => act(() => page.source.again(life.id)) }, 'Try again')));
   if (!life.done) return el.replaceChildren(h('div', { class: 'version' }, badge, h('span', { class: 'plain' }, h('small', {}, life.state === 'asleep' ? 'Asleep. Pick its answer to wake it.' : doing(life)))));
   if (el.querySelector('button.version')) return; // already there: only its colours changed
-  const text = h('span', { class: life.done.page ? '' : 'plain' }, h('b', {}, life.done.title), h('small', {}, life.done.page ? `Finished at ${clock(life.finishedAt - pic.startedAt)}` : life.done.summary));
+  const text = h('span', { class: life.done.page ? '' : 'plain' }, life.done.page
+    ? [h('b', { title: life.done.title }, 'Finished'), h('small', {}, `at ${clock(life.finishedAt - pic.startedAt)}`)]
+    : [h('b', {}, life.done.title), h('small', {}, life.done.summary)]);
   el.replaceChildren(h('button', { class: 'version arrive', type: 'button', onclick: () => view(life.id) }, badge, life.done.page && thumb(pic.id, life), text));
 }
 
@@ -423,7 +460,8 @@ function view(id) {
       h('span', {}, `Finished at ${clock(life.finishedAt - pic.startedAt)}`, chosen && pic.lead > 0 && `, ${span(pic.lead).join(' ')} before you answered`),
       seat && h('span', {}, `On ${seat.computer}, ${how}`),
       seat?.url && !HOME && !pic.returned && (seat.url.startsWith('https:') || !page.source.recorded) && h('a', { href: seat.url, target: '_blank', rel: 'noopener' }, 'Visit it there'),
-      life.filed && (life.filed.startsWith('https://github.com/') ? h('a', { href: life.filed, target: '_blank', rel: 'noopener' }, 'Its branch on GitHub') : h('span', {}, `In Box: ${life.filed}`)),
+      life.filed && life.filed.startsWith('https://github.com/') && h('a', { href: life.filed, target: '_blank', rel: 'noopener' }, 'Its branch on GitHub'),
+      life.box && (page.state.box ? h('a', { href: page.state.box, target: '_blank', rel: 'noopener', title: life.box }, 'Its folder in Box') : h('span', { title: life.box }, 'Filed in Box')),
       live && h('a', { class: 'small-button', href: live, target: '_blank', rel: 'noopener' }, 'It’s real. See it on the web'),
       page.source.canAct && !pic.real && (chosen
         ? h('button', { class: 'small-button', type: 'button', onclick: () => act(() => page.source.real()) }, 'Make it real')
@@ -472,12 +510,12 @@ function plan(life, real) {
 
 // ---- talking and listening ---------------------------------------------------------------------------------------------------------
 
-function speak(life) {
-  const a = new Audio(`/api/runs/${page.source.id}/speak?life=${life}`);
+export function speak(life) {
+  const a = new Audio(HOME ? `runs/${page.source.id}/${life}.mp3` : `/api/runs/${page.source.id}/speak?life=${life}`);
   a.play().catch(() => { page.wrong = 'It couldn’t speak just now. The question is written above.'; draw(); });
 }
 
-function micButton(src) {
+export function micButton(src) {
   let rec = null;
   const b = h('button', { class: 'mic', type: 'button', 'aria-pressed': 'false', 'aria-label': 'Speak your answers' }, art(MIC));
   b.addEventListener('click', async () => {
@@ -508,4 +546,10 @@ $('sweater').addEventListener('click', (e) => {
   e.target.setAttribute('aria-pressed', String(on));
   e.target.textContent = on ? 'Take the sweater off' : 'Put this page in an ugly sweater';
   map.place(true);
+});
+
+// He looks at whichever answer you are about to give.
+$('panel').addEventListener('pointerover', (e) => {
+  const o = e.target.closest?.('.bubble .option');
+  BISCUIT.dataset.look = o ? (o.nextElementSibling ? 'left' : 'right') : '';
 });

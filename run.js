@@ -1,7 +1,7 @@
 // A run, as the page sees it: a list of events folded into one picture, and the two places those events can come
 // from. A live run streams them from the hub. A recording is the same list, played back on a clock.
 
-import { at } from './where.js';
+import { HOME, at } from './where.js';
 
 /** How many questions a job may ask, unless it says otherwise. */
 const QUESTIONS = 3;
@@ -110,6 +110,7 @@ export class Picture {
         break;
       case 'filed':
         l.filed = e.where;
+        l.box = e.box ?? (e.where.startsWith('https://') ? null : e.where);
         break;
       case 'real':
         this.real = e;
@@ -298,7 +299,8 @@ export const pace = (log) => Math.max(1, Math.min(20, tape(log).length / 16_000)
 
 /** A run that has already happened, played back faster than it went. */
 export class Recording {
-  constructor(id, log, { speed = 1, untilAnswered = false } = {}) {
+  /** `late`: whoever answers does it now, however long ago the run was, and the times say so. */
+  constructor(id, log, { speed = 1, untilAnswered = false, late = false } = {}) {
     this.id = id;
     this.recorded = true;
     this.speed = speed;
@@ -308,6 +310,7 @@ export class Recording {
     this.i = 0;
     this.seq = 0;
     this.mine = untilAnswered;
+    this.late = late;
   }
 
   get canAct() {
@@ -320,12 +323,7 @@ export class Recording {
     const tick = () => {
       if (this.shut) return;
       const t = this.played();
-      while (this.i < this.log.length && this.tape.at[this.i] <= t) {
-        const e = this.log[this.i++];
-        // Whoever is watching has already said "later", so there is nothing to wait for.
-        this.tell(e.type === 'asked' ? { ...e, grace: 0 } : e);
-        if (e.type === 'finished') this.settle();
-      }
+      while (this.i < this.log.length && this.tape.at[this.i] <= t) this.next();
       if (this.i < this.log.length) this.timer = setTimeout(tick, 60);
       else this.over = true;
     };
@@ -333,6 +331,19 @@ export class Recording {
     const say = this.tell;
     this.tell = (e) => { this.picture.add({ ...e, n: this.picture.n + 1 }); say(e); };
     tick();
+  }
+
+  next() {
+    const e = this.log[this.i++];
+    // Whoever is watching has already said "later", so there is nothing to wait for.
+    this.tell(e.type === 'asked' ? { ...e, grace: 0 } : e);
+    if (e.type === 'finished') this.settle();
+  }
+
+  /** Show everything that was recorded at once. It has all happened already, and somebody is quicker than the film. */
+  rush() {
+    while (this.i < this.log.length) this.next();
+    this.over = true;
   }
 
   /** How far along the tape it is. Fast until everything that was recorded has happened, and at normal speed after. */
@@ -343,7 +354,7 @@ export class Recording {
 
   /** What time it was, at this point on the tape. */
   now() {
-    return this.tape.real(this.played());
+    return this.late ? Date.now() : this.tape.real(this.played());
   }
 
   async later(life) {
@@ -366,8 +377,15 @@ export class Recording {
     }
   }
 
-  async say() {
-    throw new Error('This is a recording and can’t hear you. Pick the answers instead, or start a live run.');
+  /** One breath, for the questions that are still open. The hub does the listening, or this page does when it is on its own. */
+  async say(words, start) {
+    const from = start ?? this.picture.open()?.id ?? 'L0';
+    const { text, heard } = await hear(this.id, from, words, (id) => {
+      const l = this.picture.life(id);
+      return { id, question: l.question, kids: l.kids.map((k) => ({ id: k, answer: this.picture.life(k).answer })) };
+    });
+    for (const h of heard) await this.answer(h.life, h.answer);
+    return { text, heard };
   }
 
   async real() {
@@ -381,6 +399,12 @@ export class Recording {
     this.shut = true;
     clearTimeout(this.timer);
   }
+}
+
+async function hear(id, from, words, life) {
+  if (!HOME) return post(`/api/runs/${id}/hear?life=${from}`, null, words instanceof Blob ? words : { text: words });
+  const { match } = await import('./voice.js'); // made from hub/voice.ts by scripts/export.ts
+  return { text: words, ...match(words, life(from), life) };
 }
 
 export async function fetchLog(id) {
@@ -401,5 +425,6 @@ export function span(ms) {
   const m = Math.round(s / 60);
   if (m < 90) return [String(m), 'minutes'];
   const h = m / 60;
+  if (h >= 47.5) return [String(Math.round(h / 24)), 'days'];
   return [h < 10 ? h.toFixed(1).replace(/\.0$/, '') : String(Math.round(h)), 'hours'];
 }
