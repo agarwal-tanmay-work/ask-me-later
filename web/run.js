@@ -330,6 +330,11 @@ export class Recording {
     this.picture = new Picture(this.id);
     const say = this.tell;
     this.tell = (e) => { this.picture.add({ ...e, n: this.picture.n + 1 }); say(e); };
+    if (this.late) { // whoever is here came for the question, so the reading that led up to it has already gone by
+      const asked = this.log.findIndex((e) => e.type === 'asked');
+      while (this.i <= asked) this.next();
+      if (asked > 0) this.zero -= this.tape.at[asked] / this.speed;
+    }
     tick();
   }
 

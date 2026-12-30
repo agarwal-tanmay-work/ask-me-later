@@ -105,6 +105,7 @@ describe('the front page', () => {
   test('somebody quicker than the film gets their answer at once, and hears how long it had been waiting', async () => {
     const log = tape('bakery'), rec = new Recording('rec', log, { untilAnswered: true, late: true }), p = new Picture('rec');
     rec.open((e: Ev) => p.add(e));
+    assert.equal(p.open()?.id, 'L0', 'the question is there from the first moment');
     assert.equal(p.finished().length, 0);
     rec.rush();
     assert.equal(p.finished().length, 8);

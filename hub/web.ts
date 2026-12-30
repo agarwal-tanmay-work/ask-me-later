@@ -10,7 +10,7 @@ import path from 'node:path';
 import { ServiceError } from './connectors/gateway.ts';
 import type { Person } from './connectors/workos.ts';
 import type { Ev, Whisper } from './events.ts';
-import type { Hub, Visitor } from './hub.ts';
+import { span, type Hub, type Visitor } from './hub.ts';
 import { Brake } from './limits.ts';
 import { No } from './run.ts';
 
@@ -139,8 +139,9 @@ export async function serve(o: WebOptions, port: number, host = '0.0.0.0'): Prom
       if (!costly.ok(v.from)) throw new Stop(429, 'Give it a moment.');
       const life = url.searchParams.get('life') ?? 'L0';
       const q = ((await hub.log(at[1]!))?.log.find((e) => e.type === 'asked' && e.life === life) as (Ev & { type: 'asked' }) | undefined)?.question;
-      if (!q) throw new Stop(404, 'Nothing was asked there.');
-      const { audio, type } = await hub.speak(`${q.ask} ${q.options.map((x) => x.label).join(', or ')}?`);
+      const done = q ? null : ((await hub.log(at[1]!))?.log.find((e) => e.type === 'finished' && e.life === life) as (Ev & { type: 'finished' }) | undefined);
+      if (!q && !done) throw new Stop(404, 'Nothing was asked there.');
+      const { audio, type } = await hub.speak(q ? `${q.ask} ${q.options.map((x) => x.label).join(', or ')}?` : `Good news. That one is already done. I finished it ${span(Date.now() - done!.at)} ago.`);
       res.writeHead(200, { 'content-type': type, 'content-length': audio.length, 'cache-control': 'private, max-age=3600' });
       return res.end(audio);
     }

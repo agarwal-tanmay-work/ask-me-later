@@ -4,6 +4,7 @@ import { LETTERS, TransitMap, doing } from './map.js';
 import { Live, Picture, Recording, clock, fetchLog, span, startRun, tape } from './run.js';
 import { HOME, at, awake } from './where.js';
 import { files, memory, voice } from './partners.js';
+import { talk } from './talk.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -26,8 +27,9 @@ export const SPEAKER = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9.
 
 // He is drawn once, in the page itself, and moves along whenever the panel is built again.
 const BISCUIT = $('biscuit'), PAWS = $('paws');
+const LISTENING = Object.assign(document.createElement('p'), { id: 'listening', className: 'why', ariaLive: 'polite' });
 
-export const page = { giving: false, state: null, source: null, picture: null, view: '', look: null, job: 'bakery', ask: '', wrong: '', busy: false, lost: false, seen: new Set() };
+export const page = { talking: null, giving: false, state: null, source: null, picture: null, view: '', look: null, job: 'bakery', ask: '', wrong: '', busy: false, lost: false, seen: new Set() };
 
 // ---- starting up ---------------------------------------------------------------------------------------------------
 
@@ -70,6 +72,7 @@ function chrome() {
 // ---- which run is on the page -----------------------------------------------------------------------------------------
 
 function put(source) {
+  page.talking = null;
   page.source?.close();
   page.source = source;
   page.picture = new Picture(source.id);
@@ -173,7 +176,7 @@ let drawn = '';
 function draw() {
   drawMeter();
   const [key, build] = scene();
-  const full = `${key}|${page.wrong}|${page.busy}|${page.lost}`;
+  const full = `${key}|${page.wrong}|${Boolean(page.talking)}|${page.busy}|${page.lost}`;
   if (full === drawn) return tick();
   drawn = full;
   const panel = $('panel');
@@ -191,7 +194,7 @@ function scene() {
   const pic = page.picture;
   if (!page.state) return ['error', () => [h('h1', {}, h('span', {}, 'Take your time.'), ' ', h('span', {}, 'It’s already done.'))]];
   if (page.giving) return [`giving ${page.job}`, givingScene];
-  if (page.view === 'home' && !pic?.life('L0')) return ['hello', () => hello(null)];
+  if (page.view === 'home' && !pic?.life('L0')?.question) return ['hello', () => hello(null)];
   if (!pic?.life('L0')) return ['wait', () => [h('h2', {}, 'Getting a computer ready')]];
 
   const looking = page.look ? pic.life(page.look) : null;
@@ -202,6 +205,24 @@ function scene() {
   if (pic.chosen) return [`done ${pic.chosen} ${pic.lead} ${pic.real ? 1 : 0}`, doneScene];
   const at = pic.way().at(-1);
   return [`work ${at.id} ${at.state} ${pic.answers.size}`, () => workScene(at)];
+}
+
+/** Answer the front page's run by talking to him. Pressing again stops it. */
+async function converse() {
+  if (page.talking) { page.talking = null; BISCUIT.dataset.mood = ''; return draw(); }
+  const me = page.talking = {}, src = page.source;
+  page.wrong = '';
+  src.rush();
+  draw();
+  try {
+    await talk({
+      run: src.id, stopped: () => page.talking !== me, mood: (m) => { BISCUIT.dataset.mood = m; LISTENING.textContent = { asks: 'Biscuit is asking', listens: 'Biscuit is listening. Say it your way', thinks: 'One moment' }[m] ?? ''; },
+      next: () => page.picture.open()?.id, end: () => page.picture.chosen,
+      answer: async (said) => (await src.say(said)).heard.length > 0,
+    });
+  } catch (e) { if (page.talking === me) page.wrong = e.message; }
+  if (page.talking === me) page.talking = null;
+  draw();
 }
 
 const NEXT = ['One down. Next question.', 'Last one.'];
@@ -227,6 +248,8 @@ function hello(life) {
       q && h('p', { class: 'why' }, first(q.why)),
       h('div', { class: 'options two' }, (q?.options ?? []).map((o) => h('button', { class: 'option', type: 'button', 'data-keep': `o-${o.label}`, onclick: () => say(o.label) }, h('b', {}, o.label)))),
       q && h('p', { class: 'hunch' }, `Question ${n + 1} of ${pic.questions}, from a real job${demo ? `: “${demo.title}”` : ''}`)),
+    q && page.state.voice && h('button', { class: 'sign-button talk', type: 'button', 'data-keep': 'talk', 'aria-pressed': String(Boolean(page.talking)), onclick: converse }, art(MIC), page.talking ? 'Stop talking' : 'Answer out loud'),
+    LISTENING,
     h('div', { class: 'row' },
       h('button', { class: 'small-button', type: 'button', 'data-keep': 'give', onclick: () => { give(); } }, HOME ? 'Try another job' : 'Give it a job, live'),
       page.state.film && h('a', { class: 'plain-button', href: page.state.film, target: '_blank', rel: 'noopener' }, 'Watch the film, 2 min')),

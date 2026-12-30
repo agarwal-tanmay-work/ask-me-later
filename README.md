@@ -379,11 +379,14 @@ Ask Me Later /
     Every road / All 23 / Bread first / Keep it clean / index.html
     … eight in all
     The road you took / index.html, and the kit it needs
+    Start here.txt                                ← every question, every answer, and what came of each
   Jobs /
     Dad's birthday / brief.txt, guests.csv        ← leave a folder here and it is done overnight
 ```
 
 **Deepgram.** *"Yes to the sweater, make Biscuit the star, and show all twenty-three"* answers three questions, in the wrong order. Nova-3 hears it, with the possible answers passed in as hints so that names come out right. Then [hub/voice.ts](hub/voice.ts) walks the questions from the top and finds the option each part of the sentence points to. It understands "no sweater", "don't skip the cheese" and "swetter". If it isn't clear, it leaves that question open and says so, rather than guess. Aura-2 reads the questions aloud.
+
+On the front page you can do the whole thing without touching anything. Press **Answer out loud**: Biscuit asks, listens until you have gone quiet, goes on to whichever question your answer leads to, and finally says how long ago your version was finished. The button is only there when Deepgram is connected ([web/talk.js](web/talk.js)).
 
 **WorkOS.** *"It's $24 over. Cut something, or go over?"* may be a question for your partner, and *"Who gets the cake?"* one for your sister. Give each topic a person (`{"money":"sam@example.com"}`) and they are invited to answer it. They sign in with AuthKit using PKCE, which needs no secret. Someone who was asked one question can answer that question and do nothing else on the run.
 
@@ -709,7 +712,7 @@ Neither door is on port 8080, because that is where a Sprite's own address leads
 | `POST /api/runs/ID/say` | key | `{"text":"…"}`, or audio: several answers at once |
 | `POST /api/runs/ID/real` | key | carry out the chosen version |
 | `POST /api/runs/ID/again` | key | try a stuck version once more |
-| `GET /api/runs/ID/speak?life=L0` | anybody | the question, read aloud, also for a run that is over |
+| `GET /api/runs/ID/speak?life=L0` | anybody | the question, read aloud, also for a run that is over. For a finished version, how long ago it was done |
 | `POST /api/runs/ID/hear?life=L0` | anybody | audio or `{"text":"…"}`: which answers were heard. Changes nothing |
 | `GET /api/memory?job=bakery&q=…` | anybody | the past decisions closest to some words: the demo person's and your own, nobody else's |
 | `GET /life/ID/L7/…`, `GET /site/ID/…` | anybody | a finished version, and the one that was made real |

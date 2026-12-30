@@ -368,6 +368,12 @@ test('Box ends up holding every road, and the one that was taken', async (t) => 
   assert.ok(paths.some((p) => /^Ask Me Later\/A website for my bakery, .*\/Every road\/All 23\/Bread first\/Ugly sweater\/index\.html$/.test(p)));
   assert.ok(paths.some((p) => /The road you took\/index\.html$/.test(p)));
   assert.ok(paths.some((p) => /The road you took\/kit\/kit\.css$/.test(p)), 'with its styles, so it opens properly');
+  const guide = [...g.box.files.values()].filter((f) => f.name === 'Start here.txt');
+  assert.equal(guide.length, 1, 'and one page that explains the folders');
+  const said = guide[0]!.data.toString();
+  assert.match(said, /8 versions are finished/);
+  assert.equal(said.match(/It asked: /g)!.length, 7);
+  assert.match(said, /> The five\r\n {4}It asked: Should Biscuit be the star\?/);
 });
 
 test('Pinecone: what somebody chose changes what is guessed next time', async (t) => {
@@ -484,6 +490,9 @@ test('a run that is over can be asked out loud and answered in one breath, by an
   const { recordings } = await (await h.get('/api/state')).json() as any;
   const id = recordings.bakery.id, before = JSON.stringify(await h.log(id));
   assert.match(await (await h.get(`/api/runs/${id}/speak?life=L0`)).text(), /five best sellers/);
+  const end = of(await h.log(id), 'finished')[0]!;
+  assert.match(await (await h.get(`/api/runs/${id}/speak?life=${end.life}`)).text(), /already done\. I finished it \d+ (days|hours|minutes|seconds?) ago/);
+  assert.equal((await h.get(`/api/runs/${id}/speak?life=L99`)).status, 404);
   g.hear('All of them, bread first, no sweater');
   const r = await fetch(`${h.url}/api/runs/${id}/hear?life=L0`, { method: 'POST', headers: { 'content-type': 'audio/webm' }, body: 'some audio' });
   const got = await r.json() as any;

@@ -278,9 +278,26 @@ export class Hub {
       if (e.type === 'spend') { this.limits.spend(e.usd - g.spent); g.spent = e.usd; }
       if (e.type === 'answered') this.keepScore(run, e.life, e.answer);
       if (e.type === 'chosen' || e.type === 'settled') this.noteLatest(run, meta, e.type === 'chosen');
+      if (e.type === 'settled') void this.guide(run, meta).catch(complain);
       if (meta.mine) void this.tell(run, meta, e).catch(complain);
     });
     this.stayUp();
+  }
+
+  /**
+   * For somebody who opens the folder in Box and has never seen the page: every version, how it came about, and what
+   * is the same in all of them. Written once, when the last one is finished.
+   */
+  private async guide(run: Run, meta: Meta) {
+    const { box } = this.o.services, done = [...run.lives.values()].filter((l) => l.state === 'finished');
+    if (!box || done.length < 2) return;
+    const tree = (l: Life, deep: number): string[] => {
+      const pad = '    '.repeat(deep), kids = l.kids.map((k) => run.life(k));
+      if (!l.question) return [`${pad}${l.done ? `${l.done.title}. ${l.done.summary}` : 'Not finished: it was the least likely.'}`];
+      return [`${pad}It asked: ${l.question.ask}`, `${pad}Because: ${l.question.why}`, ...kids.flatMap((k) => [`${pad}  > ${k.answer}`, ...tree(k, deep + 1)])];
+    };
+    const text = [`${meta.title}`, `You asked: ${meta.ask}`, '', `${done.length} versions are finished. The way to each one, through the folders in “Every road”, is the list of answers that made it.`, '', ...tree(run.life('L0'), 0), '', `Choose one here, whenever you like: ${this.link(meta.id)}`, 'The one you choose is copied to “The road you took”. The others stay where they are.', ''].join('\r\n');
+    await box.file(this.drawer(meta), [{ path: 'Start here.txt', data: Buffer.from(text) }]);
   }
 
   private keepScore(run: Run, lifeId: string, answer: string) {
@@ -653,5 +670,6 @@ export function span(ms: number): string {
   if (s < 90) return `${s} second${s === 1 ? '' : 's'}`;
   const m = Math.round(s / 60);
   if (m < 90) return `${m} minutes`;
+  if (m >= 2850) return `${Math.round(m / 1440)} days`;
   return `${(m / 60).toFixed(m < 600 ? 1 : 0).replace(/\.0$/, '')} hours`;
 }
