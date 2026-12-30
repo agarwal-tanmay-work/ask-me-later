@@ -57,7 +57,7 @@ export type Deps = {
   /** Keep the finished files where the page can show them without waking the copy. */
   shelve(life: string, files: { path: string; data: Buffer }[]): Promise<void>;
   /** File a finished version somewhere the owner keeps things. Returns where. */
-  file?(life: Life, files: { path: string; data: Buffer }[]): Promise<string | null>;
+  file?(life: Life, files: { path: string; data: Buffer }[]): Promise<{ where: string; box?: string } | null>;
   /** Actually do what was only written down. */
   send(held: Held[], life: Life): Promise<Sent[]>;
   /** Somewhere to complain when a version is given up on. */
@@ -527,7 +527,7 @@ export class Run {
     life.finishedAt = Date.now();
     life.state = 'finished';
     this.say({ type: 'finished', life: life.id, done: mind.done!, held: mind.held, files: life.files, took: life.finishedAt - (life.startedAt ?? life.finishedAt) });
-    void this.deps.file?.(life, files).then((where) => { if (where) this.say({ type: 'filed', life: life.id, where }); }).catch(() => {});
+    void this.deps.file?.(life, files).then((got) => { if (got) this.say({ type: 'filed', life: life.id, ...got }); }).catch(() => {});
   }
 
   /** The owner went another way. Keep this version exactly as it is, in case they come back to it. */

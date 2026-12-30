@@ -24,7 +24,8 @@ export type EventBody =
   | { type: 'trouble'; life: string; text: string; again: boolean }
   | { type: 'answered'; life: string; answer: string; by: string }
   | { type: 'chosen'; life: string; lead: number }
-  | { type: 'filed'; life: string; where: string }
+  /** `where` is the first place it went, and `box` its folder in Box, when both have it. */
+  | { type: 'filed'; life: string; where: string; box?: string }
   | { type: 'real'; life: string; sent: Sent[] }
   | { type: 'spend'; usd: number; calls: number }
   | { type: 'returned' }

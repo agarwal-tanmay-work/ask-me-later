@@ -12,6 +12,8 @@ import { script as bakery } from '../jobs/bakery/script.ts';
 import { script as dinner } from '../jobs/dinner/script.ts';
 import { script as flight } from '../jobs/flight/script.ts';
 import { Claude } from './brains/claude.ts';
+import { Gemini } from './brains/gemini.ts';
+import { Relay } from './brains/relay.ts';
 import { Scripted } from './brains/script.ts';
 import type { Brain } from './brains/types.ts';
 import { Folders } from './computers/folders.ts';
@@ -87,12 +89,15 @@ export async function setup(env: Env, over: { found?: Found[]; pace?: number } =
   // Fly.io's own OpenRouter connector needs no key and no account. Its bill is part of the one for the Sprites.
   const router = own ? null : pick(found, 'openrouter');
   const gateway = own ?? router;
-  const canThink = Boolean(gateway || env.ANTHROPIC_API_KEY) && env.AML_BRAIN !== 'script';
+  const geminiAt = pick(found, 'gemini');
+  const canThink = Boolean(gateway || geminiAt || env.ANTHROPIC_API_KEY) && env.AML_BRAIN !== 'script';
   const claude = (model: string, effort: 'low' | 'medium' | 'high') => new Claude({ model, effort, shell: real, ...(gateway ? { gateway } : {}), router: Boolean(router), spares: list(env.AML_SPARE_MODELS) });
   const model = env.AML_MODEL ?? 'claude-haiku-5-5';
   const effort = (['low', 'medium', 'high'] as const).find((e) => e === env.AML_EFFORT) ?? 'medium';
   const ownerModel = env.AML_OWNER_MODEL ?? 'claude-opus-5-6';
-  const brain: Brain = canThink ? claude(model, effort) : new Scripted({ bakery, dinner, flight }, over.pace ?? num(env.AML_PACE, 1500));
+  const gemini = geminiAt ? new Gemini({ gateway: geminiAt, model: env.AML_GEMINI_MODEL ?? 'gemini-flash-lite-latest', shell: real }) : null;
+  const first = gateway || env.ANTHROPIC_API_KEY ? claude(model, effort) : null;
+  const brain: Brain = canThink ? new Relay(...([first, gemini].filter(Boolean) as unknown as [Brain, ...Brain[]])) : new Scripted({ bakery, dinner, flight }, over.pace ?? num(env.AML_PACE, 1500));
   const via = router ? 'through the OpenRouter connector' : gateway ? 'through the connector' : 'with the key in this environment';
   report.push({ part: 'Model', real: canThink, note: canThink ? `${model === ownerModel ? model : `${model} for visitors, ${ownerModel} for you`}, ${via}` : 'A script, standing in for Claude' });
 
@@ -113,7 +118,8 @@ export async function setup(env: Env, over: { found?: Found[]; pace?: number } =
     telegram,
   };
   const does: [string, string, boolean, string][] = [
-    [router ? 'OpenRouter' : 'Claude', router ? 'Brings Claude, who does the thinking for every version' : 'Does the thinking, for every version', canThink, ''],
+    [router ? 'OpenRouter' : 'Claude', router ? 'Brings the model that thinks, for every version' : 'Does the thinking, for every version', canThink, ''],
+    ['Gemini', 'Takes over the thinking when the free model has done its share for the day', Boolean(geminiAt), 'When the first model is used up, jobs wait until tomorrow'],
     ['GitHub', 'Keeps every version on a branch of its own, and merges the one you make real', Boolean(githubAt), 'Versions stay on this hub'],
     ['Pinecone', 'Remembers what you decided before, and guesses which way you’ll go', Boolean(pineconeAt), 'Guesses come from a small file on this machine instead'],
     ['Box', 'Holds your jobs, and files every version under the answers that made it', Boolean(boxAt), 'Versions stay on this machine only'],
@@ -127,7 +133,7 @@ export async function setup(env: Env, over: { found?: Found[]; pace?: number } =
 
   const hub = new Hub({
     store, seal, computers, brain, demos, services, base,
-    ...(canThink && ownerModel !== model ? { ownerBrain: claude(ownerModel, 'high') } : {}),
+    ...(canThink && first && ownerModel !== model ? { ownerBrain: claude(ownerModel, 'high') } : {}),
     limits: { perHour: num(env.AML_PER_HOUR, 6), perDay: num(env.AML_PER_DAY, 300), atOnce: num(env.AML_AT_ONCE, inAll ? Math.max(1, Math.floor(inAll / most)) : 6), usdPerDay: num(env.AML_USD_PER_DAY, 5) },
     usdPerJob: { visitor: num(env.AML_USD_PER_JOB, 0.3), owner: num(env.AML_OWNER_USD_PER_JOB, 5) },
     graceMs: num(env.AML_GRACE_SECONDS, 45) * 1000, keepMs: num(env.AML_KEEP_HOURS, 3) * 3_600_000, inAll,
@@ -143,7 +149,9 @@ export async function setup(env: Env, over: { found?: Found[]; pace?: number } =
     web: {
       hub, dir: path.join(ROOT, 'web'), connectors: does.map(([name, d, on]) => ({ name, does: d, on })),
       inside: seal.secret('inside'), telegramSecret: seal.secret('telegram'),
+      ...(/^https:\/\//.test(env.AML_FILM ?? '') ? { film: env.AML_FILM! } : {}),
       ...(env.AML_SOURCE ? { source: env.AML_SOURCE } : {}),
+      ...(/^https:\/\/([\w-]+\.)?box\.com\//.test(env.AML_BOX_LINK ?? '') ? { boxLink: env.AML_BOX_LINK! } : {}),
     },
   };
 }

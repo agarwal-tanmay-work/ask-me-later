@@ -2,7 +2,7 @@
 // run, and looks after runs from the first question to the moment their computers are given back.
 
 import { createHash, randomInt } from 'node:crypto';
-import type { Held, Topic } from '../copy/types.ts';
+import type { Held, Question, Topic } from '../copy/types.ts';
 import type { Brain } from './brains/types.ts';
 import type { Computers } from './computers/types.ts';
 import type { Box } from './connectors/box.ts';
@@ -151,6 +151,7 @@ export class Hub {
       if (!this.canOwn) throw new No('Your own jobs need the real model. This hub is running a script.');
       if (ask.length < 12) throw new No('Say a little more about the job.');
     }
+    if ((this.o.brain.restsUntil ?? 0) > Date.now()) throw new No('The free model has done all it does in a day, so nothing new can start just now. The jobs on the map are real, and you can answer those.');
     if (!mine) {
       const ok = this.limits.start(v.from, this.busyRuns);
       if (!ok.ok) throw new No(ok.why);
@@ -234,14 +235,16 @@ export class Hub {
   }
 
   /** Put a finished version where its owner keeps things: under its answers in Box, on a branch of its own on GitHub. */
-  private async file(meta: Meta, life: Life, files: { path: string; data: Buffer }[]): Promise<string | null> {
+  private async file(meta: Meta, life: Life, files: { path: string; data: Buffer }[]): Promise<{ where: string; box?: string } | null> {
     const { box, github } = this.o.services;
     const boxed = box ? box.file([...this.drawer(meta), 'Every road', ...life.path], files.length ? files : [asText(life)]) : null;
     // Strangers' jobs stay on the hub. Nobody else writes in the owner's repository.
     const branched = github && meta.mine ? github.branch(this.branchOf(meta, life), this.way(meta, life), await this.whole(meta, life)) : null;
     const got = await Promise.allSettled([branched, boxed]);
     for (const g of got) if (g.status === 'rejected') complain(g.reason as Error);
-    return got.map((g) => (g.status === 'fulfilled' ? g.value : null)).find(Boolean) ?? null;
+    const [branch, folder] = got.map((g) => (g.status === 'fulfilled' ? g.value : null));
+    if (branch) return { where: branch, ...(folder ? { box: folder } : {}) };
+    return folder ? { where: folder, box: folder } : null;
   }
 
   /** `bakery-x38fx/biscuit-up-top/ugly-sweater`: the job, and every answer that led there. */
@@ -350,7 +353,30 @@ export class Hub {
     return { text: words, heard, open };
   }
 
-  async listen(run: Run, audio: Buffer, type: string): Promise<string> {
+  /**
+   * The same for a run that is over, such as the one on the front page. Anybody may answer that in their own browser,
+   * so this only says what was heard. Nothing about the run changes.
+   */
+  async hear(id: string, from: string, said: string | { audio: Buffer; type: string }) {
+    const got = await this.log(id);
+    if (!got) throw new No('There is no such run.');
+    const lives = new Map<string, { id: string; question: Question | null; kids: { id: string; answer: string | null }[] }>();
+    for (const e of got.log) {
+      if (e.type === 'life') { lives.set(e.life, { id: e.life, question: null, kids: [] }); if (e.from) lives.get(e.from)?.kids.push({ id: e.life, answer: e.answer }); }
+      if (e.type === 'asked') lives.get(e.life)!.question = e.question;
+    }
+    const start = lives.get(from);
+    if (!start?.question) throw new No('Nothing was asked there.');
+    const text = typeof said === 'string' ? said : await this.listen({ lives }, said.audio, said.type);
+    return { text, ...match(text, start, (l) => lives.get(l)!) };
+  }
+
+  /** The decisions closest in meaning to some words: what a guess would go by. Only the made-up people's, and your own. */
+  recall(v: Visitor, key: string, words: string) {
+    return this.o.services.memory.search([v.me ? `person-${hash(v.me.email)}` : `visitor-${hash(v.id)}`, `demo-${key}`], words, 4);
+  }
+
+  async listen(run: { lives: Map<string, { question: Question | null }> }, audio: Buffer, type: string): Promise<string> {
     const { deepgram } = this.o.services;
     if (!deepgram) throw new No('Speech isn’t connected on this hub. You can type it instead.');
     const hints = new Set<string>();

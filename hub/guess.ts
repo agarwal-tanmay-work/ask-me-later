@@ -24,6 +24,8 @@ export interface Memory {
   /** The past decision closest to one they might make now. `who` can be several memories, searched together. */
   nearest(who: string[], might: Past): Promise<{ past: Past; near: number } | null>;
   remember(who: string, p: Past): Promise<void>;
+  /** The few past decisions closest to some words, the closest first. */
+  search(who: string[], words: string, most: number): Promise<{ past: Past; near: number }[]>;
 }
 
 /** The choice comes first and the question last: what they went for matters more than how it was put. */
@@ -84,6 +86,11 @@ export class FileMemory implements Memory {
       if (!best || near > best.near) best = { past: k.past, near };
     }
     return best;
+  }
+
+  async search(who: string[], words: string, most: number) {
+    const said = bits(words), all = (await Promise.all(who.map((w) => this.all(w)))).flat();
+    return all.map((k) => ({ past: k.past, near: 0.4 * cosine(said, k.ask) + 0.6 * cosine(said, k.choice) })).sort((a, b) => b.near - a.near).slice(0, most);
   }
 
   async remember(who: string, past: Past) {

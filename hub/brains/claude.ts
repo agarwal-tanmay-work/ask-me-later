@@ -9,7 +9,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { Block } from '../../copy/types.ts';
 import { toolsFor } from '../mind.ts';
-import { Declined, type Brain, type Thought } from './types.ts';
+import { Declined, Spent, type Brain, type Thought } from './types.ts';
 
 /** US dollars per million tokens: fresh input, written to cache, read from cache, output. */
 const PRICES: Record<string, [number, number, number, number]> = {
@@ -66,6 +66,8 @@ export class Claude implements Brain {
       try {
         m = await this.once(t, line[busy % line.length]!);
       } catch (e) {
+        // The free ones share one allowance for the day, so there is no point in asking the others.
+        if (e instanceof Anthropic.APIError && e.status === 429 && /per-day/.test(e.message)) throw new Spent('The free models have done all they do in a day.');
         // Free models are often too busy for a moment. Ask the next one straight away. When they have all said no,
         // give them a little while: 4 seconds, then 8, then 16, then half a minute.
         if (line.length > 1 && isBusy(e) && ++busy < 5 * line.length) {

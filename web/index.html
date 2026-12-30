@@ -13,7 +13,7 @@
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="A transit map. One line, a website for my bakery, meets a question and splits, again and again, into eight finished websites.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fbfcfa">
+<meta name="theme-color" content="#0c1024">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/hammersmith-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/atkinson-next.woff2" as="font" type="font/woff2" crossorigin>
@@ -23,26 +23,27 @@
 <body>
 <a class="skip" href="#panel">Skip to the agent</a>
 
-<header class="bar">
+<header class="bar night">
   <a class="logo" href="/" aria-label="Ask Me Later, start again">
     <svg viewBox="0 0 34 26" width="34" height="26" aria-hidden="true"><path class="l1" d="M2 11.5h8.5q2 0 3.4-1.4l3.7-3.7Q19 5 21 5h11"/><path class="l2" d="M2 14.5h8.500q2 0 3.400 1.400l3.700 3.700Q19 21 21 21h11"/><rect x="5.500" y="7.500" width="8" height="11" rx="4"/></svg>
     <span>Ask Me Later</span>
   </a>
   <nav aria-label="On this page">
+    <a id="film" hidden>Watch the film</a>
     <a href="#how">How it works</a>
+    <a href="#partners">Voice, memory, files</a>
     <a href="#sprites">Why Sprites</a>
-    <a href="#fair">Fair questions</a>
     <a id="source" hidden>Source</a>
     <span id="account"></span>
   </nav>
 </header>
 
 <main>
-  <section class="trip" id="trip" aria-label="The agent">
+  <section class="trip night" id="trip" aria-label="The agent">
     <div class="panel" id="panel" tabindex="-1">
       <!-- What is here before the script runs, and what a page without scripts still says. -->
-      <h1>When you come to a fork in the road, take it.</h1>
-      <p class="lead">Agents stop and wait whenever a decision is yours. This one copies its whole computer, once for each answer, and finishes every version. Answer whenever you like. Yours is already done.</p>
+      <h1><span>Take your time.</span> <span>It’s already done.</span></h1>
+      <div class="hello"><p class="lead">This agent never waits for you. When it has a question, it copies its whole computer and finishes the job once for every answer.</p><svg class="biscuit" id="biscuit" viewBox="22 -4 276 270" role="img" aria-label="Biscuit, a wire-haired dog in a conductor’s cap and a terrible sweater"><path d="M38 330L30 323L39 319L27 311L42 308L32 299L46 297L39 288L52 287L48 278L60 278L53 266L69 269L64 257L79 261L78 250L91 254L92 243L103 249L107 239L117 244L122 237L131 241L137 232L145 239L153 229L160 238L169 232L175 239L185 229L189 241L200 236L203 244L215 240L217 249L228 247L229 254L246 249L241 261L256 258L251 269L268 267L260 278L276 278L268 287L279 290L274 297L286 301L278 308L292 312L281 319L290 325L282 330L282 320L38 320Z" fill="#d8ab72"/><path d="M96 336L88 326L97 319L90 307L100 303L94 289L105 288L100 272L111 274L109 258L119 262L118 245L128 253L131 242L138 246L142 233L149 241L154 226L160 240L167 228L171 241L180 230L182 246L190 242L192 253L201 249L201 262L210 262L209 274L219 275L215 288L225 291L220 303L226 310L223 319L230 328L224 336L224 320L96 320Z" fill="#f6e6cb"/><path d="M34 320c2-56 50-84 126-84s124 28 126 84z" fill="#c8202f"/><path d="M44 288l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9" fill="none" stroke="#fff" stroke-width="6"/><path d="M41 302l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9l9 9l9 -9" fill="none" stroke="#14824a" stroke-width="6"/><path d="M92 252q68 40 136 0l6 22q-74 40-148 0z" fill="#14824a"/><path d="M260 150L267 161L258 169L262 181L253 188L258 202L245 205L244 217L234 220L233 234L220 233L216 246L205 243L197 253L187 250L179 261L169 254L159 260L151 254L139 260L133 250L121 252L115 243L103 243L100 233L86 232L86 220L71 218L75 205L65 198L67 188L57 179L62 169L51 159L60 150L49 138L62 131L55 118L67 112L64 99L75 95L72 79L86 80L90 68L100 67L103 51L115 57L122 46L133 50L141 41L151 46L161 40L169 46L181 40L187 50L201 43L205 57L217 56L220 67L234 67L234 80L248 82L245 95L257 101L253 112L265 120L258 131L265 141L260 150Z" fill="#d8ab72"/><g class="ear l"><path d="M66 96C34 84 26 128 40 168c8 8 24 2 30-12 10-20 26-36 38-60-12-14-28-12-42 0z" fill="#9a5f2c"/></g><g class="ear r"><path d="M254 96c32-12 40 32 26 72-8 8-24 2-30-12-10-20-26-36-38-60 12-14 28-12 42 0z" fill="#9a5f2c"/></g><path d="M234 204L243 213L231 218L240 230L224 232L229 245L212 244L213 258L197 252L191 262L179 258L170 267L160 260L148 266L141 258L127 262L123 252L106 256L108 244L94 241L96 232L80 228L89 218L77 211L86 204L77 195L89 190L82 179L96 176L90 162L108 164L108 151L123 156L130 147L141 150L150 141L160 148L172 142L179 150L195 142L197 156L215 151L212 164L231 164L224 176L243 179L231 190L247 196L234 204Z" fill="#f6e6cb"/><g class="eyes"><circle cx="120" cy="146" r="13" fill="#1d1712"/><circle cx="200" cy="146" r="13" fill="#1d1712"/><circle cx="125" cy="141" r="4.5" fill="#fff"/><circle cx="205" cy="141" r="4.5" fill="#fff"/></g><path d="M144 118L155 123L139 124L142 132L126 128L117 135L110 128L95 129L97 124L77 123L92 118L79 113L97 112L95 105L110 108L119 104L126 108L139 107L139 112L155 114L144 118Z" fill="#f6e6cb"/><path d="M228 118L236 123L223 124L225 131L210 128L201 133L194 128L180 129L181 124L164 122L176 118L165 113L181 112L180 105L194 108L203 103L210 108L225 107L223 112L238 114L228 118Z" fill="#f6e6cb"/><path d="M132 176c0-14 56-14 56 0 0 18-16 28-28 28s-28-10-28-28z" fill="#1d1712"/><ellipse cx="150" cy="175" rx="9" ry="4.5" fill="#fff" opacity=".5"/><path d="M160 204v16m0 0q-14 16-30 6m30-6q14 16 30 6" fill="none" stroke="#1d1712" stroke-width="5" stroke-linecap="round"/><path d="M150 229c0 24 22 24 22 0-6 4-16 4-22 0z" fill="#e8697a"/><g class="cap"><path d="M84 66C78 14 118 0 160 0s82 14 76 66z" fill="#22336f"/><path d="M84 66c-1-8-1-14 0-20 46 14 106 14 152 0 1 6 1 12 0 20-46 14-106 14-152 0z" fill="#f2c21a"/><path d="M90 68c44 13 96 13 140 0 10 6 14 12 14 18-54 18-114 18-168 0 0-6 4-12 14-18z" fill="#10131a"/><g fill="none" stroke-width="6" stroke-linecap="round"><path d="M132 26h12q4 0 7-3l5-5q3-3 7-3h24" stroke="#ff6a5f"/><path d="M132 31h12q4 0 7 3l5 5q3 3 7 3h24" stroke="#3fd0d8"/></g></g></svg><svg class="paws" id="paws" viewBox="0 0 200 34" aria-hidden="true"><g fill="#f6e6cb" stroke="#c49a66" stroke-width="3" stroke-linecap="round"><path d="M14 30C8 10 22 3 38 3s30 7 24 27q-24 8-48 0zM30 20v10M46 20v10M138 30c-6-20 8-27 24-27s30 7 24 27q-24 8-48 0zM154 20v10M170 20v10"/></g></svg></div>
       <noscript><p class="notice">The live map needs JavaScript. Everything below works without it.</p></noscript>
     </div>
     <div class="map" id="map" role="group" aria-label="Map of every version"></div>
@@ -93,9 +94,30 @@
     </div>
   </section>
 
-  <section class="crew" id="crew">
-    <h2>Everyone has a job</h2>
-    <ul id="connectors"></ul>
+  <section class="partners" id="partners">
+    <h2>It asks out loud, learns your taste and files everything</h2>
+    <div class="part" id="deepgram">
+      <div>
+        <h3>Answer all three in one breath</h3>
+        <p>Deepgram reads the question aloud and listens to you. Say it the way you’d say it to a person, in any order, and one sentence picks one website out of eight.</p>
+      </div>
+      <div class="try" id="try-voice"></div>
+    </div>
+    <div class="part" id="pinecone">
+      <div>
+        <h3>It has met you before</h3>
+        <p>Every decision you make goes into Pinecone. Before it copies itself, it looks for the past choice closest in meaning to each answer, and starts with the one you’re likeliest to pick.</p>
+      </div>
+      <div class="try" id="try-memory"></div>
+    </div>
+    <div class="part" id="box">
+      <div>
+        <h3>The folders are the decisions</h3>
+        <p>Leave a job in Box at night and it’s done by morning. Every version is filed under the answers that made it, so the way to a file is the story of how it got there.</p>
+      </div>
+      <div class="try" id="try-files"></div>
+    </div>
+    <ul class="crew" id="connectors"></ul>
   </section>
 
   <section class="fair" id="fair">

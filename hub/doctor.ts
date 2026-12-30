@@ -60,7 +60,7 @@ if (s.box) await check('Box', async () => `${(await s.box!.items('0')).length} t
 if (s.memory.kind === 'Pinecone') await check('Pinecone', () => s.memory.nearest(['doctor'], { ask: 'Tea or coffee?', chose: 'Tea', means: 'hot' }));
 if (s.deepgram) await check('Deepgram', async () => `${(await s.deepgram!.speak('Hello.')).audio.length} bytes of speech`);
 if (s.exa) await check('Exa', async () => { await s.exa!.lookUp('Fly.io Sprites'); });
-const wanted = ['claude', 'anthropic', 'pinecone', 'box', 'deepgram', 'agentmail', 'exa', 'custom_api'];
+const wanted = ['claude', 'anthropic', 'pinecone', 'box', 'deepgram', 'gemini', 'agentmail', 'exa', 'custom_api'];
 const more = (await offers()).filter((o) => wanted.includes(o.provider.toLowerCase()) && !found.some((f) => f.provider.toLowerCase() === o.provider.toLowerCase()));
 if (more.length) console.log(`\nTo connect more, open these. Allow only Sprites whose name starts with ${process.env.SPRITE_NAME ?? 'aml-hub'}.\n${more.map((o) => `  ${o.name.padEnd(12)} ${o.why.padEnd(18)} ${o.link}`).join('\n')}`);
 await hub.close();

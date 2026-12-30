@@ -11,11 +11,14 @@ type Asked = { id: string; question: Question | null; kids: { answer: string | n
 
 export function match(words: string, start: Asked, life: (id: string) => Asked): { heard: Heard[]; open: string | null } {
   const said = tokens(words);
-  const heard: Heard[] = [];
+  const heard: Heard[] = [], spent = new Set<string>();
   let at: Asked | null = start;
   while (at?.question) {
-    const label = choose(said, at.question);
+    // A word may belong to an earlier question: in "Biscuit on top, and quote the baking", Biscuit is already spoken
+    // for. So if everything that was said doesn't settle it, try again with only what is left over.
+    const label: string | null = choose(said, at.question) ?? choose(said.filter((t) => !spent.has(t.word)), at.question);
     if (!label) return { heard, open: at.id };
+    for (const t of tokens(label)) spent.add(t.word);
     heard.push({ life: at.id, answer: label });
     const kid: Asked['kids'][number] | undefined = at.kids.find((k) => k.answer === label);
     at = kid ? life(kid.id) : null;

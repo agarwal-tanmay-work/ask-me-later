@@ -5,6 +5,7 @@ import { execFile } from 'node:child_process';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { describe, test, type TestContext } from 'node:test';
 import type { Found } from '../hub/connectors/gateway.ts';
@@ -473,6 +474,45 @@ test('the copy of the page that is only files has everything it needs, and knows
   assert.equal(done.length, 8);
   for (const e of done) for (const f of [e.done.page!, 'kit/kit.css', 'kit/bakery.woff2']) await read(`life/${state.recordings.bakery.id}/${e.life}/${f}`);
   await read('given/dinner/guests.txt');
+  assert.equal(JSON.parse(await read('memory/0.json')).found[0].past.chose, 'Biscuit', 'it still remembers');
+  const { match } = await import(pathToFileURL(path.join(out, 'voice.js')).href) as typeof import('../hub/voice.ts');
+  assert.equal(typeof match, 'function', 'and it still understands a sentence');
+});
+
+test('a run that is over can be asked out loud and answered in one breath, by anybody, and nothing about it changes', async (t) => {
+  const { g, h } = await everything(t);
+  const { recordings } = await (await h.get('/api/state')).json() as any;
+  const id = recordings.bakery.id, before = JSON.stringify(await h.log(id));
+  assert.match(await (await h.get(`/api/runs/${id}/speak?life=L0`)).text(), /five best sellers/);
+  g.hear('All of them, bread first, no sweater');
+  const r = await fetch(`${h.url}/api/runs/${id}/hear?life=L0`, { method: 'POST', headers: { 'content-type': 'audio/webm' }, body: 'some audio' });
+  const got = await r.json() as any;
+  assert.equal(got.text, 'All of them, bread first, no sweater');
+  const typed = await h.post(`/api/runs/${id}/hear?life=L0`, { text: 'All 23, bread first, keep it clean' });
+  assert.deepEqual(typed.data.heard.map((x: { answer: string }) => x.answer), ['All 23', 'Bread first', 'Keep it clean']);
+  assert.equal((await h.post(`/api/runs/${id}/hear?life=L99`, { text: 'All 23' })).status, 409);
+  assert.equal(JSON.stringify(await h.log(id)), before);
+});
+
+test('its memory can be looked into, and only shows the baker’s decisions and your own', async (t) => {
+  const { h } = await everything(t);
+  const got = await (await h.get(`/api/memory?job=bakery&q=${encodeURIComponent('Biscuit or bread on the flyer')}`)).json() as any;
+  assert.equal(got.kind, 'Pinecone');
+  assert.equal(got.found[0].past.chose, 'Biscuit');
+  assert.ok(got.found.length <= 4 && got.found.every((x: any, i: number) => !i || x.near <= got.found[i - 1].near));
+  assert.ok(!JSON.stringify(got).includes('Asha'), 'nothing from anybody else’s job');
+  assert.equal((await h.get('/api/memory?job=nobody&q=x')).status, 422);
+  assert.equal((await h.get('/api/memory?job=bakery&q=')).status, 422);
+});
+
+test('a version that is in both places says so', async (t) => {
+  const g = await gateway(t);
+  const h = await hub(t, { AML_OWNER: 'owner', AML_GITHUB_REPO: 'sam-example/roads', AML_BOX_LINK: 'https://app.box.com/s/abc', AML_FILM: 'https://example.com/film.mp4' }, g.found.filter((f) => ['github', 'box'].includes(f.provider)));
+  const { data } = await h.post('/inside/start', { job: 'bakery' }, { 'x-inside': h.web.inside });
+  await h.until(data.id, (l) => of(l, 'filed').length === 8);
+  for (const e of of(await h.log(data.id), 'filed')) { assert.match(e.where, /^https:\/\/github\.com/); assert.match(e.box!, /^Ask Me Later \/ .* \/ Every road \//); }
+  const state = await (await h.get('/api/state')).json() as any;
+  assert.deepEqual([state.box, state.film], ['https://app.box.com/s/abc', 'https://example.com/film.mp4']);
 });
 
 test('speech goes through Deepgram both ways', async (t) => {

@@ -24,6 +24,9 @@ export type WebOptions = {
   inside: string;
   telegramSecret?: string;
   source?: string;
+  /** The owner's shared Box folder, for anybody who wants to see the real thing. */
+  boxLink?: string;
+  film?: string;
 };
 
 class Stop extends Error {
@@ -134,11 +137,19 @@ export async function serve(o: WebOptions, port: number, host = '0.0.0.0'): Prom
     }
     if (get && at?.[2] === 'speak') {
       if (!costly.ok(v.from)) throw new Stop(429, 'Give it a moment.');
-      const q = hub.get(at[1]!).life(url.searchParams.get('life') ?? 'L0').question;
+      const life = url.searchParams.get('life') ?? 'L0';
+      const q = ((await hub.log(at[1]!))?.log.find((e) => e.type === 'asked' && e.life === life) as (Ev & { type: 'asked' }) | undefined)?.question;
       if (!q) throw new Stop(404, 'Nothing was asked there.');
       const { audio, type } = await hub.speak(`${q.ask} ${q.options.map((x) => x.label).join(', or ')}?`);
       res.writeHead(200, { 'content-type': type, 'content-length': audio.length, 'cache-control': 'private, max-age=3600' });
       return res.end(audio);
+    }
+
+    if (get && p === 'memory') {
+      if (!costly.ok(v.from)) throw new Stop(429, 'Give it a moment.');
+      const words = (url.searchParams.get('q') ?? '').trim().slice(0, 200), key = url.searchParams.get('job') ?? '';
+      if (!words || !hub.o.demos.has(key)) throw new Stop(422, 'Type something it might remember.');
+      return json(res, 200, { kind: hub.o.services.memory.kind, found: await hub.recall(v, key, words) });
     }
 
     if (req.method !== 'POST') throw new Stop(get ? 404 : 405, 'There is nothing at that address.');
@@ -161,6 +172,13 @@ export async function serve(o: WebOptions, port: number, host = '0.0.0.0'): Prom
       const words = type.startsWith('audio/') ? await hub.listen(hub.get(id), await raw(req, 4_000_000), type) : String((await body<{ text?: unknown }>(req)).text ?? '').slice(0, 400);
       if (!words.trim()) throw new Stop(422, 'I didn’t catch anything. Try again, or type it.');
       return json(res, 200, hub.say(hub.get(id), words, by));
+    }
+
+    if (what === 'hear') {
+      if (!costly.ok(v.from)) throw new Stop(429, 'Give it a moment.');
+      const type = String(req.headers['content-type'] ?? ''), from = url.searchParams.get('life') ?? 'L0';
+      const said = type.startsWith('audio/') ? { audio: await raw(req, 4_000_000), type } : String((await body<{ text?: unknown }>(req)).text ?? '').slice(0, 400);
+      return json(res, 200, await hub.hear(id, from, said));
     }
 
     const b = await body<{ life?: unknown; answer?: unknown }>(req);
@@ -187,11 +205,12 @@ export async function serve(o: WebOptions, port: number, host = '0.0.0.0'): Prom
 
   async function state(v: Visitor) {
     const { services: s, computers, brain } = hub.o;
+    if (!hub.busyRuns) void brain.wake?.();
     return {
       computers: computers.kind, most: computers.most, brain: brain.name, own: hub.canOwn, voice: Boolean(s.deepgram), memory: s.memory.kind,
       demos: [...hub.o.demos.values()].map(({ key, title, blurb, ask, files, page }) => ({ key, title, blurb, ask, files, page })),
-      recordings: await hub.recordings(), connectors: o.connectors, guesses: hub.guesses, source: o.source ?? null,
-      busy: hub.busyRuns, limits: hub.o.limits,
+      recordings: await hub.recordings(), connectors: o.connectors, guesses: hub.guesses, source: o.source ?? null, box: o.boxLink ?? null, film: o.film ?? null,
+      rests: brain.restsUntil ?? 0, busy: hub.busyRuns, limits: hub.o.limits,
       login: Boolean(s.workos), me: v.me ? { name: v.me.name, email: v.me.email, owner: hub.isOwner(v.me), jobs: await hub.jobsOf(v.me) } : null,
     };
   }

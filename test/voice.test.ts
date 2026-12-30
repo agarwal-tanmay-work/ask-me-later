@@ -53,3 +53,18 @@ test('when it isn’t clear, it stops and leaves the question open', () => {
 test('it can start from the middle', () => {
   assert.deepEqual(tree(bakery)('Bread first and the sweater', 'The five'), { said: ['Bread first', 'Ugly sweater'], open: null });
 });
+
+test('a word that answered one question doesn’t muddle the next: the three the real run asked', () => {
+  const q = (ask: string, ...options: [string, string][]): Question => ({ ask, why: '', topic: 'taste', options: options.map(([label, means]) => ({ label, means })) });
+  const asked = [
+    q('Holiday sweater edition, or the plain page?', ['Holiday sweater edition', 'Red and green, knitted background, lights across the top, wobbling buns.'], ['Plain page', 'White page, blue ink, butter-yellow hero picture. Calm all year.']),
+    q('Hero: Biscuit edge to edge, or a morning bun in a butter circle?', ['Biscuit edge to edge', 'Dog fills the hero on a yellow band, headline beside it. Big and famous.'], ['Morning bun', 'Bun in a butter-yellow circle, white page, headline beside it.']),
+    q('Which three reviews: about Biscuit, or about the baking?', ['Three about Biscuit', 'Quotes like ‘If Biscuit is in the window, the day will be fine.’ Dog-forward page.'], ['Three about the baking', 'Quotes about the morning bun, the cheese scone, the loaf. Bread-forward page.']),
+  ];
+  const at = (id: string) => { const n = id.length; return { id, question: asked[n] ?? null, kids: asked[n] ? asked[n].options.map((o, i) => ({ answer: o.label, id: id + i })) : [] }; };
+  const say = (words: string) => match(words, at(''), at).heard.map((h) => h.answer);
+  assert.deepEqual(say('Plain, Biscuit edge to edge, and quote the baking'), ['Plain page', 'Biscuit edge to edge', 'Three about the baking']);
+  assert.deepEqual(say('The plain page, with Biscuit, and three about Biscuit please'), ['Plain page', 'Biscuit edge to edge', 'Three about Biscuit']);
+  assert.deepEqual(say('Holiday sweater, the morning bun, and quote Biscuit'), ['Holiday sweater edition', 'Morning bun', 'Three about Biscuit']);
+  assert.deepEqual(say('Yes to the sweater, Biscuit on top, and talk about the baking'), ['Holiday sweater edition', 'Biscuit edge to edge', 'Three about the baking']);
+});

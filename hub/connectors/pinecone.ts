@@ -40,6 +40,12 @@ export class Pinecone implements Memory {
           headers: HEADERS,
           json: { name: INDEX, cloud: 'aws', region: 'us-east-1', embed: { model: 'multilingual-e5-large', field_map: { text: 'text' } } },
         });
+        // A new index says yes before it can be used.
+        for (let i = 0; i < 40; i++) {
+          const { status } = await callJson<{ status?: { ready?: boolean } }>('Pinecone', `${this.base}/indexes/${INDEX}`, { headers: HEADERS });
+          if (status?.ready) break;
+          await new Promise((r) => setTimeout(r, 1000));
+        }
       }
     })();
     this.ready.catch(() => (this.ready = null));
@@ -47,13 +53,15 @@ export class Pinecone implements Memory {
   }
 
   async nearest(who: string[], might: Past) {
+    return (await this.search(who, decision(might), 1))[0] ?? null;
+  }
+
+  async search(who: string[], words: string, most: number) {
     await this.open();
     const r = await callJson<{ result?: { hits?: Hit[] } }>('Pinecone', `${this.space}/search`, {
-      headers: HEADERS, timeout: 6000, json: { query: { inputs: { text: decision(might) }, top_k: 1, filter: { who: { $in: who } } }, fields: ['ask', 'chose', 'means'] },
+      headers: HEADERS, timeout: 6000, json: { query: { inputs: { text: words }, top_k: most, filter: { who: { $in: who } } }, fields: ['ask', 'chose', 'means'] },
     });
-    const h = r.result?.hits?.[0];
-    if (!h?.fields) return null;
-    return { near: h._score, past: { ask: h.fields.ask ?? '', chose: h.fields.chose ?? '', means: h.fields.means ?? '' } };
+    return (r.result?.hits ?? []).flatMap((h) => (h.fields ? [{ near: h._score, past: { ask: h.fields.ask ?? '', chose: h.fields.chose ?? '', means: h.fields.means ?? '' } }] : []));
   }
 
   async remember(who: string, p: Past) {

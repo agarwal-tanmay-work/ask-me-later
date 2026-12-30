@@ -101,6 +101,25 @@ describe('a recording', () => {
   });
 });
 
+describe('the front page', () => {
+  test('somebody quicker than the film gets their answer at once, and hears how long it had been waiting', async () => {
+    const log = tape('bakery'), rec = new Recording('rec', log, { untilAnswered: true, late: true }), p = new Picture('rec');
+    rec.open((e: Ev) => p.add(e));
+    assert.equal(p.finished().length, 0);
+    rec.rush();
+    assert.equal(p.finished().length, 8);
+    let at = 'L0';
+    for (const a of ['The five', 'Bread first', 'Keep it clean']) { await rec.answer(at, a); at = p.answers.get(at); }
+    const end = p.life(p.chosen);
+    assert.equal(end.path.join(), 'The five,Bread first,Keep it clean');
+    assert.ok(Math.abs(p.lead - (Date.now() - end.finishedAt)) < 2000, 'by today’s clock, not the recording’s');
+    await rec.answer('L0', 'All 23');
+    assert.equal(p.chosen, null, 'and they can change their mind');
+    rec.close();
+  });
+  test('days are said as days', () => { assert.deepEqual(span(3 * 86_400_000 - 60_000), ['3', 'days']); assert.deepEqual(span(30 * 3_600_000), ['30', 'hours']); });
+});
+
 describe('a night between the question and the answer', () => {
   const NIGHT = 8 * 3_600_000;
   const log = tape('bakery');

@@ -6,6 +6,8 @@
 
 ![One computer meets a question and becomes two, then four, then eight. Each finishes a different version of the same bakery website.](docs/demo.webp)
 
+**Thirty seconds:** open the page, answer Biscuit's three questions, and see how many days ago your website was finished.
+
 **[Try it live](https://aml-hub-camie.sprites.app)** · **[Watch the film](https://agarwal-tanmay-work.github.io/ask-me-later/ask-me-later.mp4)** (two minutes, with captions) · **[See what it made](https://github.com/agarwal-tanmay-work/ask-me-later-roads)**, where every answer is a branch
 
 Built for [Fly.io Hack-mas 2026](https://fly.io/hackmas/) on [Sprites](https://sprites.dev). No framework, no build step, one dependency. It runs on Fly.io's free $1, with a free model, and there isn't a key on any machine.
@@ -318,11 +320,12 @@ Each answer you give is remembered, for you alone, so the next guess is better. 
 
 ## What each connector does
 
-Every one has a job that nothing else here does. All are optional, and the page says which are connected. **The live hub uses the first two.** The others are written and tested against stand-ins, and start working when somebody connects them.
+Every one has a job that nothing else here does. All are optional, and the page says which are connected. **The live hub uses the ones marked as connected on [the page](https://aml-hub-camie.sprites.app/#partners).** The others are written and tested against stand-ins, and start working when somebody connects them.
 
 | Service | Its job here | Without it |
 | --- | --- | --- |
 | **OpenRouter** | Brings the model that thinks, for every version. Fly.io can lend you this one, with no key and no other account | Claude, or a script that plays the three demo jobs |
+| **Gemini** | Takes over, even in the middle of a job, when the free model has done its share for the day | Nothing new can start until tomorrow, and the page says so |
 | **GitHub** | Keeps every version on a branch of its own, and merges the one you make real | Versions stay on the hub |
 | **Claude** | The same as OpenRouter, straight from Anthropic | |
 | **Pinecone** | Remembers what you decided, and guesses which way you'll go | A rougher comparison in a local file |
@@ -336,6 +339,8 @@ Every one has a job that nothing else here does. All are optional, and the page 
 **OpenRouter.** Fly.io's managed connector needs no key, no sign-up and no card, and free models cost nothing through it. The live hub thinks with [Particle-1](https://openrouter.ai/particle-ai/particle-1:free). Free models have busy moments, so there is a list of others to ask: when one says no, the next is asked at once, and only when they have all said no does it wait, for 4 seconds, then 8, then 16. OpenRouter speaks Anthropic's Messages API, so the same code reaches either.
 
 How the model was picked: seven free ones were given the real bakery job on the hub. Particle-1 was the one that asked a good question and finished both versions. Two finished without asking anything, and one of those put a picture's file name on the bakery's price list. Two were too busy to answer. The other two were still at it when the rest were done.
+
+**Gemini.** Fly.io's free models share one allowance a day, and during Hack-mas it runs out: on December 30 it was gone by the afternoon. So there is a relay ([hub/brains/relay.ts](hub/brains/relay.ts)). When the first model says it has nothing left, Google's small free one carries on from the same conversation, on an allowance of its own. When that is gone too, the page tells people before they start something, and the runs on the front page go on working, because they need no model at all.
 
 **GitHub.** The history *is* the map. There is a commit for each moment, and a fork wherever the agent asked something:
 
@@ -410,7 +415,9 @@ It is built for a keyboard and a screen reader as well as a mouse, keeps still i
 
 <img src="docs/phone.png" width="250" alt="The map on a phone, running from top to bottom."> <img src="docs/sweater.png" width="560" alt="The whole page wearing a knitted sweater.">
 
-There is a button at the bottom of the page that puts it in an ugly sweater. It is Hack-mas.
+There is a button at the bottom of the page that puts it in an ugly sweater. It is Hack-mas. Biscuit is already in his.
+
+**The front page is a real run, waiting for you.** Biscuit asks what the agent really asked on December 27. Your answers light up a line, and the page tells you how long ago that version was finished, by today's clock. Nothing is staged: it is the same event log, replayed, with the first owner's answers taken out. Further down you can answer all three questions in one sentence, look inside its memory, and see the folders the run is filed in.
 
 ## When things go wrong
 
@@ -471,7 +478,7 @@ One thing to know: the seed has to carry the `aml-copy` label, because forks inh
 
 ## What it costs
 
-**What it has cost so far: about seven cents**, all of it out of the $1 that Fly.io gives every new account. That covers a whole evening: deploying about ten times, seven models trying out for the job, and four runs: 4.5 minutes of processor, 0.82 GB-hours of memory and 9,467 writes to storage. Writes were most of it. The model cost nothing.
+**What it has cost so far: 40 cents by December 30**, by Fly.io's own billing page, all of it out of the $1 that every new account gets. That covers four days: about a dozen deploys, seven models trying out for the job, the runs, and everybody who has visited. The model cost nothing.
 
 The meter under the map shows what the model cost for the run you are looking at.
 
@@ -590,6 +597,7 @@ fly sprites exec -s aml-hub -- bash -c 'cd app && node --env-file=hub.env hub/do
 | `AML_MODEL` | `claude-haiku-5-5` | thinks for visitors. With OpenRouter, any model it has: `particle-ai/particle-1:free` |
 | `AML_OWNER_MODEL` | `claude-opus-5-6` | thinks for the owner's own jobs |
 | `AML_SPARE_MODELS` | none | OpenRouter only: who to ask, in order, when that one is too busy |
+| `AML_GEMINI_MODEL` | `gemini-flash-lite-latest` | takes over when the first model has nothing left, if the Gemini connector is there |
 | `AML_EFFORT` | `medium` | how hard to think: `low`, `medium` or `high` |
 | `AML_QUESTIONS` | `3` | questions a visitor's job may ask. Each one doubles the versions. The live hub uses 2, so that a visitor sees the end of it in about five minutes |
 | `AML_BRAIN` | worked out | `script` uses the stand-in even if Claude is connected |
@@ -615,6 +623,8 @@ fly sprites exec -s aml-hub -- bash -c 'cd app && node --env-file=hub.env hub/do
 | **The rest** | | |
 | `AML_BASE` | set by the deploy | the page's public address, for links |
 | `AML_SOURCE` | none | adds a link to the code |
+| `AML_FILM` | none | adds a link to a film |
+| `AML_BOX_LINK` | none | a shared Box folder, so that visitors can see where versions are filed |
 | `AML_DATA` | `./data` | where runs, memories and the signing key are kept |
 | `AML_SPRITE_API` | `/.sprite/api.sock` | where the platform listens. `http://sprite.internal` leads to the same place |
 | `PORT` | `8080` | |
@@ -699,7 +709,9 @@ Neither door is on port 8080, because that is where a Sprite's own address leads
 | `POST /api/runs/ID/say` | key | `{"text":"…"}`, or audio: several answers at once |
 | `POST /api/runs/ID/real` | key | carry out the chosen version |
 | `POST /api/runs/ID/again` | key | try a stuck version once more |
-| `GET /api/runs/ID/speak?life=L0` | anybody | the question, read aloud |
+| `GET /api/runs/ID/speak?life=L0` | anybody | the question, read aloud, also for a run that is over |
+| `POST /api/runs/ID/hear?life=L0` | anybody | audio or `{"text":"…"}`: which answers were heard. Changes nothing |
+| `GET /api/memory?job=bakery&q=…` | anybody | the past decisions closest to some words: the demo person's and your own, nobody else's |
 | `GET /life/ID/L7/…`, `GET /site/ID/…` | anybody | a finished version, and the one that was made real |
 | `GET /given/bakery/…` | anybody | the files a demo starts with |
 | `GET /auth/in`, `/callback`, `/out` | anybody | signing in, when WorkOS is on |
@@ -725,7 +737,7 @@ Each has a number `n`, counting from 1, and a time `at`.
 | `trouble` | what happened, and whether it will try again | something went wrong |
 | `answered` | the answer, and who gave it | you, or whoever was asked, said something |
 | `chosen` | how long before your answer it was finished | your answers lead to a finished version |
-| `filed` | its branch on GitHub, or where it is in Box | a version was put away |
+| `filed` | its branch on GitHub, its folder in Box, or both | a version was put away |
 | `real` | what happened to each thing it wanted sent | you made it real |
 | `spend` | dollars and calls so far | after each call to the model |
 | `settled` | | there is nothing left to do until you say something |
@@ -797,9 +809,10 @@ THOROUGH=1 npm test         # with every one of the 608 crashes, and 600 made-up
 | `claude.test.ts` | what is sent to the model, what it costs, who else is asked when it is busy, and what happens when it declines or garbles |
 | `connectors.test.ts` | every service, in the shapes they document, behind a gateway that refuses any request carrying a key |
 | `web.test.ts` | the hub over HTTP, as a visitor, an owner, a stranger and an attacker |
-| `voice.test.ts` | one breath, several answers |
+| `voice.test.ts` | one breath, several answers, and a word that belongs to only one of them |
+| `relay.test.ts` | a model with nothing left for the day, the next one carrying on, and nobody left |
 | `jobs.test.ts` | the arithmetic and the facts in all 24 demo endings, against the files they came from |
-| `page.test.ts` | the map's own logic: rows, colours, recordings, and a night between the question and the answer |
+| `page.test.ts` | the map's own logic: rows, colours, recordings, answering one days later, and a night between the question and the answer |
 
 The pretend Fly.io in [test/fly.ts](test/fly.ts) is strict about what the real one is strict about, going by the Sprites API's own description and by what the real one has said no to since. It knows which fields each request takes. A name can only be used once. A fork inherits what a fork inherits. **Nothing may touch another Sprite without a grant**, so the test fails if the deploy gives out one right too few. Its Sprites are folders, but the services on them are real processes, started from whatever was uploaded.
 
@@ -843,7 +856,7 @@ A line that meets a question and becomes several is a transit map, and everybody
 
 Work on Dribbble that helped: Palantir's vertical flow for how branches can share a trunk, SAY Design's Pinch AI for keeping a conversation beside a canvas, and Andrew Daniels' Branching for restraint. Type is Hammersmith One, in the tradition of the lettering on the London Underground, and Atkinson Hyperlegible Next, made by the Braille Institute so that letters can be told apart. Both are open licence and served from here.
 
-It is light because it is read at a desk in daylight. It loads nothing from anywhere else.
+The agent works while you're asleep, so its part of the page is night, and the reading underneath is day. The conductor is Biscuit, the dog from the bakery job, who turned out to be what 13 of its 31 reviews were about. He looks at whichever answer you're about to give. The page loads nothing from anywhere else.
 
 ## Fair questions
 
